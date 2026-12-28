@@ -7,3 +7,15 @@ window.customIcons.faraday = {
   }),
   getIconList: async () => [{ name: "mark", keywords: ["faraday", "home"] }],
 };
+
+// Home Assistant skips the theme when it arrives before the home's settings, and
+// doesn't try again, which leaves white menus until a refresh. Apply it once both are in.
+(function applyLate(tries) {
+  const app = document.querySelector("home-assistant"), hass = app && app.hass;
+  if (hass && hass.config && hass.themes) {
+    if (!hass.themes.theme && hass.themes.default_theme === "Faraday" && typeof app._applyTheme === "function")
+      app._applyTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+    return;
+  }
+  if (tries) setTimeout(applyLate, 500, tries - 1);
+})(120);

@@ -21,7 +21,9 @@ export class Refractor {
     for (const el of els) if (!this.items.has(el)) { const id = `fdl${++n}`; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('style', 'position:absolute;width:0;height:0'); s.setAttribute('aria-hidden', 'true'); this.root.append(s); this.items.set(el, { svg: s, id }); this.ro.observe(el); }
   }
   paint(el) {
-    const it = this.items.get(el); if (!it) return; const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h || w * h > 700000 || it.k === w + 'x' + h) return; it.k = w + 'x' + h;
+    const it = this.items.get(el); if (!it) return; const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h || it.k === w + 'x' + h) return;
+    if (w * h > 700000) { it.k = ''; el.style.removeProperty('--lens'); return; } // too big to bend: plain blur, never a lens sized for before
+    it.k = w + 'x' + h;
     const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 20, b = Math.min(+el.dataset.lens || 22, h / 2), sc = Math.min(1, 420 / Math.max(w, h)), u = map(Math.max(8, Math.round(w * sc)), Math.max(8, Math.round(h * sc)), r * sc, b * sc), s = +el.dataset.bend || 46;
     it.svg.innerHTML = `<filter id="${it.id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="${el.dataset.soft || 3}" result="b"/><feDisplacementMap in="b" in2="m" scale="${s}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
     el.style.setProperty('--lens', `url(#${it.id})`);

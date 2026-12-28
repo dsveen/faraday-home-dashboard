@@ -30,6 +30,8 @@ Tested on Home Assistant 2026.12.3 (version 1.0.0 also on 2026.2.3).
 
 ## Install in a customer's home
 
+**[Open the step-by-step install guide](INSTALL.md)**, with a picture of every step, from a hub still in its box to a finished dashboard. The short version:
+
 **Copy the folder (works today, nothing to publish)**
 
 1. Copy `custom_components/faraday` into the `config/custom_components/` folder on the customer's hub. The Samba share or Studio Code Server app both work. Create `custom_components` if it isn't there.
