@@ -1,0 +1,15 @@
+{
+  "domain": "faraday",
+  "name": "Faraday Home",
+  "after_dependencies": ["backup", "image_upload", "mobile_app", "notify"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "documentation": "https://heyfaraday.com",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://heyfaraday.com",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.5.0"
+}

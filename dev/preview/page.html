@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faraday home dashboard</title>
+<meta name="claude:search" content="Interactive preview of the Faraday Home Assistant dashboard with a sample home. Glass tiles, rooms, lights with holiday roofline looks, climate, security, cameras, media and energy, over a house whose lights, sky and weather follow the home. Smart home control panel, wall tablet and phone app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#17273a;overflow:hidden}#app{position:fixed;inset:0}
+#pv{position:fixed;right:0;top:29%;z-index:50;font:500 14px/1.4 'Faraday Sans',system-ui,sans-serif;color:#1d2120}
+#pv button{font:inherit;color:inherit;border:0;cursor:pointer}
+#pvb{position:absolute;right:0;top:0;transform:rotate(-90deg) translate(0,-100%);transform-origin:right top;background:#ecc98c;height:32px;padding:0 15px;border-radius:12px 12px 0 0;font-weight:650;white-space:nowrap}
+#pvp{position:fixed;right:44px;top:50%;translate:0 -50%;width:min(300px,calc(100vw - 64px));background:#fbf5ea;border-radius:26px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#pvp[hidden]{display:none}#pvp b{font-size:17px}#pvp p{margin:3px 0 0;color:#4b504d}#pvp div{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#pvp span{width:100%;font-weight:600}
+#pvp button{min-height:44px;padding:0 14px;border-radius:22px;background:#e9dfcc}#pvp button[aria-pressed=true]{background:#1d2120;color:#fff}
+#pv button:focus-visible{outline:3px solid #1f6fc4;outline-offset:2px}
+</style>
+</head>
+<body><div id="app"></div><script>window.FD_ASSETS='.'</script><script src="preview.js"></script><script src="controls.js"></script></body>
+</html>

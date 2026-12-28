@@ -1,0 +1,4 @@
+*.woff2 binary
+*.jpg binary
+*.png binary
+custom_components/faraday/frontend/faraday-panel.js linguist-generated=true -diff

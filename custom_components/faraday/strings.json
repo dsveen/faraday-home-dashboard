@@ -1,0 +1,24 @@
+{
+  "title": "Faraday Home",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up the Faraday dashboard",
+        "description": "The dashboard builds itself from the rooms and devices already in Home Assistant. You can fine-tune it later from the dashboard's own settings.",
+        "data": {
+          "home_name": "Name of this home",
+          "make_default": "Open to this dashboard for everyone",
+          "match_menus": "Give Home Assistant's own menus the Faraday look"
+        },
+        "data_description": {
+          "home_name": "Shown in the sidebar, for example \"The Millers\" or \"Lake House\".",
+          "make_default": "Every person and wall screen in the home lands on the Faraday dashboard first.",
+          "match_menus": "Settings, menus and pop-ups match the dashboard. You can switch it off later in the dashboard's settings."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "The Faraday dashboard is already installed in this home."
+    }
+  }
+}

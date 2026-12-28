@@ -1,0 +1,15 @@
+[
+ {"id":"warm","name":"Warm white","colors":["#ffb765"],"alt":"warm ?white|^warm$"},
+ {"id":"cool","name":"Cool white","colors":["#dce8ff"],"alt":"cool ?white|daylight"},
+ {"id":"christmas","name":"Christmas","colors":["#ff1c14","#ffe9c4","#0fa02c"],"season":[[11,27],[12,26]],"alt":"christmas|xmas|holiday","auto":true},
+ {"id":"newyear","name":"New Year","colors":["#ffc24a","#fff3d9"],"season":[[12,27],[1,2]],"alt":"new ?year","auto":true},
+ {"id":"winter","name":"Winter","colors":["#8fc4ff","#ffffff","#3a7bff"],"season":[[12,1],[2,28]],"alt":"winter|ice|snow"},
+ {"id":"valentine","name":"Valentine’s Day","colors":["#ff2a5f","#ffc2d2"],"season":[[2,10],[2,14]],"alt":"valentine","auto":true},
+ {"id":"patrick","name":"St. Patrick’s Day","colors":["#0db13d","#eaffd8"],"season":[[3,14],[3,17]],"alt":"patrick","auto":true},
+ {"id":"easter","name":"Easter","colors":["#ffb3d9","#fff2a8","#a8e6cf","#c6b5ff"],"season":[[3,20],[4,25]],"alt":"easter|spring|pastel"},
+ {"id":"july","name":"Fourth of July","colors":["#ff1a24","#ffffff","#1c46ff"],"season":[[7,1],[7,5]],"alt":"july|independence|usa|patriot|america","auto":true},
+ {"id":"gameday","name":"Game day","colors":["#e4142c","#fff1da"],"season":[[8,25],[12,5]],"alt":"game ?day|husker"},
+ {"id":"halloween","name":"Halloween","colors":["#ff6200","#7a1cff"],"season":[[10,15],[10,31]],"alt":"halloween|spooky","auto":true},
+ {"id":"thanks","name":"Thanksgiving","colors":["#ff8a1c","#c93a0c","#ffd27a"],"season":[[11,15],[11,26]],"alt":"thanksgiving|autumn|fall","auto":true},
+ {"id":"aurora","name":"Northern lights","colors":["#19e3a2","#2a8bff","#8b3dff"],"alt":"aurora|northern"}
+]

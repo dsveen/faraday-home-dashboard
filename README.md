@@ -1,0 +1,67 @@
+# Faraday Home
+
+The Faraday dashboard for Home Assistant. It builds itself from the rooms and devices already in a home, so there is nothing to lay out by hand.
+
+Tested on Home Assistant 2026.12.3 (version 1.0.0 also on 2026.2.3).
+
+## Install in a customer's home
+
+**Copy the folder (works today, nothing to publish)**
+
+1. Copy `custom_components/faraday` into the `config/custom_components/` folder on the customer's hub. The Samba share or Studio Code Server app both work. Create `custom_components` if it isn't there.
+2. Restart Home Assistant.
+3. Go to Settings, then Devices & services, then Add integration, and pick **Faraday Home**.
+4. Enter the name of the home and leave "Open to this dashboard for everyone" on.
+
+**From the Marketplace (better once you have several homes)**
+
+Put this folder in a public GitHub repository. In Home Assistant 2026.11 or newer, open the Marketplace, choose Add from link, and paste the repository address. Updates you release then show up in each home. The Marketplace can't read private repositories.
+
+## Before you leave the house
+
+- **Rooms.** Put every device in an area. Areas become rooms, and floors group them.
+- **Names.** "Kitchen Pendants" reads as "Pendants" inside the kitchen. Avoid names like "Switch 4".
+- **Order.** An admin can tap Edit in any room, or beside Favorites, and drag. Rooms and scenes are ordered in Settings. Anything not arranged is sorted by name.
+- **Roofline lights.** Found automatically when the name has "roofline", "eaves" or "permanent" in it. Otherwise pick them in the dashboard under Settings, Roofline lights.
+- **Roofline schedule.** Lights, Every night. Comes on at sunset or a set time, goes off at a set time or sunrise, and can change with the holidays. It runs on the hub.
+- **Scenes.** Good Morning, Welcome Home, Away, Movie Night, Dinner and Good Night get their own icons and order.
+- **Home photo.** Settings, Home photo, Add photo. Take it from across the street so the whole roofline shows. Drag to position it, then open Roofline and tap along each roof edge. The traced edges glow in the color the real lights are set to. If you already have the same shot with the lights on, choose Use it instead of tracing. Only an admin login can change it, and every screen in the home updates at once.
+- **Phone alerts.** Off until an admin turns them on in Settings, Phone alerts. Each phone needs the Home Assistant app, signed in, with notifications allowed. Use "Send a test" and look at every phone: Home Assistant can't tell whether a phone really received a message.
+- **Home health.** Settings, Home health lists offline devices, low batteries, failing integrations, updates and the last backup. "Copy report" puts it all on the clipboard for your job notes.
+- **Vacation mode.** Settings, Vacation mode. It starts a few minutes after the last person leaves, moves lights around the house in the evening, sets the thermostats back, and sends a phone alert when a door opens. Anyone with a login can turn it on or off. It relies on phone alerts, and on each phone sharing its location so the hub knows who is home. If a thermostat runs its own schedule, pause that schedule in its app.
+- **Wall screens.** On each tablet turn on "Hide the Home Assistant sidebar" and "Keep the screen on", and pick a clock delay. These are remembered per screen. "Keep the screen on" only works over https; otherwise use the tablet's own setting.
+- **Users.** Give each family member their own non-admin login. They can use everything but can't change the setup.
+
+## Holiday looks
+
+What the lights can show depends on the controller. For each look the dashboard uses the first of these that exists:
+
+1. A scene or script named for it, such as "Christmas roofline".
+2. An effect with a matching name in the light's own effect list (common on WLED).
+3. Several roofline zones: the colors alternate from zone to zone.
+4. One single-color light: the look's main color.
+
+To get true multicolor patterns from a controller that has no matching effect, save the pattern in the maker's app and make a scene that turns it on.
+
+## Change it for every customer
+
+- Phone number and website: `custom_components/faraday/const.py`
+- Design and behavior: `dev/src`, then `cd dev && npm install && npm run build`. The build also makes a preview with sample devices in `dev/preview/out`.
+- Raise `version` in `manifest.json` with each release.
+
+## Good to know
+
+- Holiday dates and colors live in `dev/src/looks.json`. The hub and the dashboard both read that one file.
+- Phone alerts are extra. They need power, internet and a working hub, and don't replace smoke, gas or carbon monoxide alarms.
+- The lock, garage and water buttons on an alert need the phone to reach the hub, so away from home they need remote access (Home Assistant Cloud or similar).
+- Vacation mode only puts back what it changed. A light or thermostat someone else changed since is left alone. It is not an alarm system.
+- The Faraday theme covers Home Assistant's own screens. Anyone can still pick another theme in their profile.
+- Everything runs on the hub. Fonts, icons and pictures are included, and nothing is loaded from the internet.
+- Full lens-style glass needs a Chromium browser (Android tablets, Chrome, Edge). iPhone, iPad and Safari get the same design with blurred glass.
+- Slow tablets step down to simpler glass on their own. It can also be set per screen.
+- Unlocking, opening the garage and shutting off water need a press and hold.
+- Removing the integration also removes its settings and gives Home Assistant its normal start page back.
+
+## Credits
+
+Lit (BSD-3-Clause), Phosphor Icons (MIT), Inter and Newsreader (SIL Open Font License).
