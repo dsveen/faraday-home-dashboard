@@ -2,6 +2,30 @@
 
 The Faraday dashboard for Home Assistant. It builds itself from the rooms and devices already in a home, so there is nothing to lay out by hand.
 
+![The home screen at dusk, with the house and its roofline lights behind the controls](docs/images/home.jpg)
+
+## Screenshots
+
+Taken with a sample home. The picture of the house can be replaced with a photo of the customer's own, and its roofline follows the real lights.
+
+**Roofline lights, with holiday looks and a nightly schedule**
+
+![The Lights page with the roofline set to Christmas red and green](docs/images/lights.jpg)
+
+| Security | Energy |
+| --- | --- |
+| ![Alarm, locks, cameras and sensors](docs/images/security.jpg) | ![Energy use by the hour, with solar](docs/images/energy.jpg) |
+
+**On a phone**
+
+<p>
+  <img src="docs/images/phone-home.jpg" alt="Home screen on a phone" width="19%">
+  <img src="docs/images/phone-room.jpg" alt="A room, with lights, climate and shades" width="19%">
+  <img src="docs/images/phone-climate.jpg" alt="Thermostat dials" width="19%">
+  <img src="docs/images/phone-alerts.jpg" alt="Phone alert settings" width="19%">
+  <img src="docs/images/phone-vacation.jpg" alt="Vacation mode" width="19%">
+</p>
+
 Tested on Home Assistant 2026.12.3 (version 1.0.0 also on 2026.2.3).
 
 ## Install in a customer's home
