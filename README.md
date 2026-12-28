@@ -30,7 +30,12 @@ Tested on Home Assistant 2026.12.3 (version 1.0.0 also on 2026.2.3).
 
 ## Install in a customer's home
 
-**[Open the step-by-step install guide](INSTALL.md)**, with a picture of every step, from a hub still in its box to a finished dashboard. The short version:
+With a picture of every step:
+
+- **[Brand-new hub](INSTALL.md):** from still in its box to a finished dashboard
+- **[Home Assistant is already running](INSTALL-EXISTING.md):** add Faraday beside what's there, try it, then switch
+
+The short version:
 
 **Copy the folder (works today, nothing to publish)**
 

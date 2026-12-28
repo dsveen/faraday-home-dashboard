@@ -6,7 +6,7 @@ The orange circles show what to select, in order.
 
 | | Part | Skip it if |
 | --- | --- | --- |
-| 1 | [Set up the hub](#part-1-set-up-the-hub) | Home Assistant is already running. Start at step 5. |
+| 1 | [Set up the hub](#part-1-set-up-the-hub) | Home Assistant is already running. Use the [guide for existing homes](INSTALL-EXISTING.md) instead. |
 | 2 | [Get the home ready](#part-2-get-the-home-ready) | |
 | 3 | [Install the dashboard](#part-3-install-the-dashboard) | |
 | 4 | [Make it theirs](#part-4-make-it-theirs) | |
@@ -199,6 +199,12 @@ Open the dashboard's own **Settings** page. On a phone or small window it's unde
 The house is now on their dashboard, and the traced edges glow in the color of the real lights when it gets dark.
 
 ![The Lights page showing the customer's own house](docs/install/mine-4-result.jpg)
+
+**Put devices in the order they like.** Open a room, select **Edit**, hold and drag, then select **Done**.
+
+| Select Edit | Hold and drag |
+| --- | --- |
+| ![A room with Edit marked](docs/install/ex-8-edit.jpg) | ![A light being dragged to a new place](docs/install/ex-9-drag.jpg) |
 
 ### 14. Turn on phone alerts
 
