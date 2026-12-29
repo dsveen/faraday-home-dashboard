@@ -265,7 +265,9 @@ In Home Assistant, go to **Settings > People** and select **Add person**. Turn o
 Make a backup first. The photo, favorites and other settings stay.
 
 - **Way A:** replace the `faraday` folder with the new one, then restart.
-- **Way B:** install the update from **Settings > Updates**, then restart.
+- **Way B:** install the update from **Settings > Updates**, then restart. New versions can take up to 48 hours to appear.
+
+If an update causes trouble, restore the backup you made first.
 
 ---
 

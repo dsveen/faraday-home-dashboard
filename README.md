@@ -97,7 +97,23 @@ To get true multicolor patterns from a controller that has no matching effect, s
 
 - Phone number and website: `custom_components/faraday/const.py`
 - Design and behavior: `dev/src`, then `cd dev && npm install && npm run build`. The build also makes a preview with sample devices in `dev/preview/out`.
-- Raise `version` in `manifest.json` with each update. Every change saved to the main branch reaches homes that installed from the link, so only save finished work there. This repository is public: never add customer names, addresses, photos or floor plans.
+- This repository is public: never add customer names, addresses, photos or floor plans.
+
+## Send out a new version
+
+Homes that installed from the link are only offered published releases. Saving changes to the main branch doesn't reach them.
+
+1. Raise `version` in `manifest.json`, for example to `1.8.0`, and save it to main.
+2. On GitHub, open **Releases** and select **Draft a new release**. Create the tag `v1.8.0`, matching `version`, on the main branch.
+3. Write what changed in plain words. Customers can read it in Home Assistant before they update.
+4. To try it on your own hub first, tick **Set as a pre-release** and publish. Only hubs set to get pre-releases are offered it. On your hub, open Faraday Home in the Marketplace and choose **Include pre-releases** from the menu.
+5. When it's good, edit the release, untick **Set as a pre-release** and save. Every home is then offered it.
+
+Never change or reuse a version that is already published. Fix the problem and publish the next number, such as `v1.8.1`.
+
+Someone selects Update at each home, so customers can be on different versions. To see a home's version, open **Settings > Home health** on its dashboard.
+
+**Going back:** restore the backup made before the update. That's the safest way. You can also choose **Install another version** from the Faraday Home menu in the Marketplace, then restart.
 
 ## Good to know
 
