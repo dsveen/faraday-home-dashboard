@@ -95,7 +95,7 @@ Open **Settings > Devices & services**, add the home's lights, locks, thermostat
 Pick one way.
 
 <details open>
-<summary><b>Way A: Copy the folder</b> (works with a private repository)</summary>
+<summary><b>Way A: Copy the folder</b> (no GitHub account needed)</summary>
 
 <br>
 
@@ -121,7 +121,7 @@ Stop the Samba share app when you're done.
 </details>
 
 <details>
-<summary><b>Way B: Add from link</b> (only when the repository is public)</summary>
+<summary><b>Way B: Add from link</b> (best: updates show up by themselves)</summary>
 
 <br>
 

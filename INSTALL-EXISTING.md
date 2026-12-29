@@ -91,7 +91,7 @@ Copy the `faraday` folder into `config/custom_components`.
 > **Careful:** `custom_components` may already hold other folders. **Add** `faraday` beside them. Don't replace the whole `custom_components` folder, or you'll remove the others.
 
 <details>
-<summary><b>Or use Add from link</b> (only when the repository is public)</summary>
+<summary><b>Or use Add from link</b> (best: updates show up by themselves)</summary>
 
 <br>
 

@@ -49,16 +49,21 @@ With a picture of every step:
 
 The short version:
 
-**Copy the folder (works today, nothing to publish)**
+**From the link (best, because updates then show up by themselves)**
+
+1. In Home Assistant 2026.11 or newer, go to Settings, then Marketplace, and choose Add from link.
+2. Paste `https://github.com/dsveen/faraday-home-dashboard`. Connect a GitHub account if asked. If it asks for a type, choose Integration.
+3. Open Faraday Home and install it, then restart Home Assistant.
+4. Go to Settings, then Devices & services, then Add integration, and pick **Faraday Home**.
+
+New versions show up under Settings, Updates. Install the update, restart, then refresh the browser.
+
+**Or copy the folder**
 
 1. Copy `custom_components/faraday` into the `config/custom_components/` folder on the customer's hub. The Samba share or Studio Code Server app both work. Create `custom_components` if it isn't there.
 2. Restart Home Assistant.
 3. Go to Settings, then Devices & services, then Add integration, and pick **Faraday Home**.
 4. Enter the name of the home and leave "Open to this dashboard for everyone" on.
-
-**From the Marketplace (better once you have several homes)**
-
-Put this folder in a public GitHub repository. In Home Assistant 2026.11 or newer, open the Marketplace, choose Add from link, and paste the repository address. Updates you release then show up in each home. The Marketplace can't read private repositories.
 
 ## Before you leave the house
 
@@ -92,7 +97,7 @@ To get true multicolor patterns from a controller that has no matching effect, s
 
 - Phone number and website: `custom_components/faraday/const.py`
 - Design and behavior: `dev/src`, then `cd dev && npm install && npm run build`. The build also makes a preview with sample devices in `dev/preview/out`.
-- Raise `version` in `manifest.json` with each release.
+- Raise `version` in `manifest.json` with each update. Every change saved to the main branch reaches homes that installed from the link, so only save finished work there. This repository is public: never add customer names, addresses, photos or floor plans.
 
 ## Good to know
 
@@ -109,4 +114,4 @@ To get true multicolor patterns from a controller that has no matching effect, s
 
 ## Credits
 
-Lit (BSD-3-Clause), three.js (MIT), meshoptimizer (MIT), Draco decoder (Apache-2.0), js-yaml (MIT), Phosphor Icons (MIT), Inter and Newsreader (SIL Open Font License).
+Lit (BSD-3-Clause), three.js (MIT), meshoptimizer (MIT), Draco decoder (Apache-2.0), js-yaml (MIT), Phosphor Icons (MIT), Inter and Newsreader (SIL Open Font License). Full texts are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
