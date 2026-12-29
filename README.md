@@ -12,6 +12,12 @@ Taken with a sample home. The picture of the house can be replaced with a photo 
 
 ![The Lights page with the roofline set to Christmas red and green](docs/images/lights.jpg)
 
+**The 3D home, with live devices in every room**
+
+| Whole home | Inside a room |
+| --- | --- |
+| ![Every room in 3D, glowing where the lights are on](docs/images/3d.jpg) | ![The living room in 3D with its devices in place](docs/images/3d-room.jpg) |
+
 | Security | Energy |
 | --- | --- |
 | ![Alarm, locks, cameras and sensors](docs/images/security.jpg) | ![Energy use by the hour, with solar](docs/images/energy.jpg) |
@@ -59,6 +65,7 @@ Put this folder in a public GitHub repository. In Home Assistant 2026.11 or newe
 - **Home photo.** Settings, Home photo, Add photo. Take it from across the street so the whole roofline shows. Drag to position it, then open Roofline and tap along each roof edge. The traced edges glow in the color the real lights are set to. If you already have the same shot with the lights on, choose Use it instead of tracing. Only an admin login can change it, and every screen in the home updates at once.
 - **Phone alerts.** Off until an admin turns them on in Settings, Phone alerts. Each phone needs the Home Assistant app, signed in, with notifications allowed. Use "Send a test" and look at every phone: Home Assistant can't tell whether a phone really received a message.
 - **Home health.** Settings, Home health lists offline devices, low batteries, failing integrations, updates and the last backup. "Copy report" puts it all on the clipboard for your job notes.
+- **3D home.** The 3D page starts with a layout made from the home's areas. Admins press Set up (or Edit) to draw the real rooms, or upload a `.glb` model of the home, up to 80 MB. Drag devices to where they really are, hide clutter, and save the opening view. Set it up on a computer or tablet. Family members can look and use it, not change it. The model is stored on the hub in `config/faraday`, so Home Assistant backups include it.
 - **Vacation mode.** Settings, Vacation mode. It starts a few minutes after the last person leaves, moves lights around the house in the evening, sets the thermostats back, and sends a phone alert when a door opens. Anyone with a login can turn it on or off. It relies on phone alerts, and on each phone sharing its location so the hub knows who is home. If a thermostat runs its own schedule, pause that schedule in its app.
 - **Wall screens.** On each tablet turn on "Hide the Home Assistant sidebar" and "Keep the screen on", and pick a clock delay. These are remembered per screen. "Keep the screen on" only works over https; otherwise use the tablet's own setting.
 - **Users.** Give each family member their own non-admin login. They can use everything but can't change the setup.

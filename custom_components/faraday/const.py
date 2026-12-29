@@ -9,6 +9,7 @@ STATIC_URL = "/faraday_static"
 STORAGE_KEY = "faraday.dashboard"
 STORAGE_VERSION = 1
 MAX_CONFIG_BYTES = 200_000
+MAX_MODEL_BYTES = 80 * 1024 * 1024
 
 CONF_HOME_NAME = "home_name"
 CONF_MAKE_DEFAULT = "make_default"

@@ -32,6 +32,7 @@ from .const import (
 
 from .alerts import RULES, Alerts
 from .health import async_health
+from .models import ModelUploadView, ModelView, forget, tidy, used
 from .schedule import RooflineSchedule, load_looks
 from .theme import async_apply_theme, async_remove_theme
 from .vacation import Vacation
@@ -48,7 +49,13 @@ FRONTEND_DIR = Path(__file__).parent / "frontend"
 def _fingerprint() -> str:
     """Hash the bundle, so browsers and the phone apps pick up an update right away."""
     digest = hashlib.sha1(usedforsecurity=False)
-    for name in ("faraday-panel.js", "faraday-icons.js", "house.jpg", "looks.json"):
+    for name in (
+        "faraday-panel.js",
+        "faraday-3d.js",
+        "faraday-icons.js",
+        "house.jpg",
+        "looks.json",
+    ):
         digest.update((FRONTEND_DIR / name).read_bytes())
     return digest.hexdigest()[:10]
 
@@ -118,6 +125,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         for command in (ws_get, ws_save, ws_subscribe, ws_alerts, ws_test, ws_health, ws_vacation):
             websocket_api.async_register_command(hass, command)
+        hass.http.register_view(ModelUploadView())
+        hass.http.register_view(ModelView())
         domain_data["registered"] = True
 
     version = await hass.async_add_executor_job(_fingerprint)
@@ -210,6 +219,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         hass
     )
     await store.async_remove()
+    await hass.async_add_executor_job(forget, hass)
     alerts = Alerts(hass, store)
     await alerts.async_forget()
     await Vacation(hass, store, alerts).async_forget()
@@ -268,6 +278,7 @@ async def ws_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     config["default_applied"] = store.data.get("default_applied", False)
     await store.async_save(config)
     connection.send_result(msg["id"], store.merged())
+    await hass.async_add_executor_job(tidy, hass, used(config))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "faraday/subscribe"})
