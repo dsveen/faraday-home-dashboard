@@ -120,9 +120,11 @@ void main(){
     c+=vec3(1.,.72,.42)*(w0*uWin[0]+w1*uWin[1]+w4*uWin[4])*0.02*night;
   } else {
     // the customer's own photo, with an optional lights-on version
-    vec2 cu=clamp(uv,.002,.998); float l=uBlur*4.5; vec3 a=vec3(0.),b=vec3(0.);
-    for(int i=0;i<12;i++){ float an=float(i)*2.39996,d=sqrt((float(i)+.5)/12.); vec2 f=vec2(cos(an),sin(an))*d*uBlur*.03;
-      a+=textureLod(uTex,clamp(cu+f,.002,.998),l).rgb; b+=textureLod(uOn,clamp(cu+f,.002,.998),l).rgb; } a/=12.; b/=12.;
+    // Below the photo the ground carries on: a mirrored strip that slides out of focus, never the last row of pixels repeated.
+    float under=max(uv.y-1.,0.), fall=smoothstep(.90,1.06,uv.y); vec2 cu=vec2(uv.x,uv.y>1.?1.-.05*(1.-exp(-under/.05)):uv.y);
+    vec2 rad=max(vec2(uBlur*.03),fall*vec2(.15+.12*smoothstep(0.,.2,under),.030)); float l=max(uBlur*4.5,fall*4.6+smoothstep(0.,.16,under)*1.5); vec3 a=vec3(0.),b=vec3(0.);
+    for(int i=0;i<16;i++){ float an=float(i)*2.39996,d=sqrt((float(i)+.5)/16.); vec2 q=cu+vec2(cos(an),sin(an))*d*rad; q=clamp(1.-abs(1.-abs(q)),.002,.998);
+      a+=textureLod(uTex,q,l).rgb; b+=textureLod(uOn,q,l).rgb; } a/=16.; b/=16.; if(uHasOn>1.5) b*=1.-fall;
     float pair=uHasOn>.5&&uHasOn<1.5?1.:0., traced=uHasOn>1.5?1.:0.;
     vec3 s=mix(a,b,pair*uRoof);
     // a daytime photo is darkened toward evening; a dusk photo is opened up a little at noon
@@ -134,8 +136,8 @@ void main(){
       vec3 pc=roofCol(uv.x*1500.); vec3 rc_=mix(mix(pc,av,.55),pc,smoothstep(.42,.8,b.r)); float gv=uRoof*mix(1.,.30,day);
       vec3 add=rc_*b.r*(.35+.75*sqrt(clamp(a,0.,1.)))+mix(rc_,vec3(1.),.62)*bulb*.6+rc_*b.g*.16*(1.-day);
       s=1.-(1.-clamp(s,0.,1.))*(1.-clamp(add*gv,0.,1.)); }
-    float ex=max(max(-uv.x,uv.x-1.),0.)+max(uv.y-1.,0.);
-    s=mix(s,vec3(.035,.05,.055)*(1.+day),smoothstep(.0,.5,uv.y-.92)*.96);
+    vec3 gr=textureLod(uTex,vec2(.5,.93),8.).rgb; gr/=max(dot(gr,vec3(.3,.59,.11)),.08); // the ground's own tint, for the dark it settles into
+    s=mix(s,vec3(.035,.05,.055)*mix(vec3(1.),clamp(gr,.6,1.5),.45)*(1.+day),smoothstep(-.02,.46,uv.y-.92)*.97);
     float top=smoothstep(0.,.18,uv.y); c=mix(c,s,top);
   }
   if(uPrecip>.5 && uBlur<.9){ float A=(1.-uBlur)*uWet; vec2 q=px/uRes.y;
