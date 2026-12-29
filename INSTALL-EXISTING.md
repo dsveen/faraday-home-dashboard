@@ -137,6 +137,10 @@ Add the house photo, trace the roofline and turn on phone alerts. The [full guid
 
 If the home already has automations for leaks, doors or the garage, choose which one sends the alerts. Otherwise people get two for the same thing. The same goes for automations that already run the roofline lights: use either those or the dashboard's schedule.
 
+**Set up the 3D home.** Open **3D** and select **Set up** to draw the rooms or upload a model. [Pictures are in the full guide](INSTALL.md#14-set-up-the-3d-home).
+
+**Look over their automations.** The dashboard's **Automations** page shows the ones they already have, and you can edit them there. Editing one updates it to Home Assistant's current wording but doesn't change what it does.
+
 **Put devices in the order the family likes.** Open a room and select **Edit**. Hold a device, drag it into place, then select **Done**.
 
 | Select Edit | Hold and drag |

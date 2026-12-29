@@ -18,6 +18,10 @@ Taken with a sample home. The picture of the house can be replaced with a photo 
 | --- | --- |
 | ![Every room in 3D, glowing where the lights are on](docs/images/3d.jpg) | ![The living room in 3D with its devices in place](docs/images/3d-room.jpg) |
 
+**Automations, written the way you'd say them**
+
+![A new automation: when motion is seen and it's dark, turn on the entry lights](docs/images/automation.jpg)
+
 | Security | Energy |
 | --- | --- |
 | ![Alarm, locks, cameras and sensors](docs/images/security.jpg) | ![Energy use by the hour, with solar](docs/images/energy.jpg) |
@@ -30,6 +34,8 @@ Taken with a sample home. The picture of the house can be replaced with a photo 
   <img src="docs/images/phone-climate.jpg" alt="Thermostat dials" width="19%">
   <img src="docs/images/phone-alerts.jpg" alt="Phone alert settings" width="19%">
   <img src="docs/images/phone-vacation.jpg" alt="Vacation mode" width="19%">
+  <img src="docs/images/phone-3d.jpg" alt="The 3D home" width="19%">
+  <img src="docs/images/phone-automation.jpg" alt="An automation" width="19%">
 </p>
 
 Tested on Home Assistant 2026.12.3 (version 1.0.0 also on 2026.2.3).
@@ -66,6 +72,7 @@ Put this folder in a public GitHub repository. In Home Assistant 2026.11 or newe
 - **Phone alerts.** Off until an admin turns them on in Settings, Phone alerts. Each phone needs the Home Assistant app, signed in, with notifications allowed. Use "Send a test" and look at every phone: Home Assistant can't tell whether a phone really received a message.
 - **Home health.** Settings, Home health lists offline devices, low batteries, failing integrations, updates and the last backup. "Copy report" puts it all on the clipboard for your job notes.
 - **3D home.** The 3D page starts with a layout made from the home's areas. Admins press Set up (or Edit) to draw the real rooms, or upload a `.glb` model of the home, up to 80 MB. Drag devices to where they really are, hide clutter, and save the opening view. Set it up on a computer or tablet. Family members can look and use it, not change it. The model is stored on the hub in `config/faraday`, so Home Assistant backups include it.
+- **Automations.** Settings, Automations (under More on a phone). Admins can create, edit, copy, try and delete them. They are Home Assistant's own automations, saved in `automations.yaml`, so they show in Home Assistant's editor too and keep running if the dashboard is removed. Steps the form doesn't cover are kept as they are and can be edited as YAML. Automations written in another file on the hub open as view only. Family members can turn automations on and off.
 - **Vacation mode.** Settings, Vacation mode. It starts a few minutes after the last person leaves, moves lights around the house in the evening, sets the thermostats back, and sends a phone alert when a door opens. Anyone with a login can turn it on or off. It relies on phone alerts, and on each phone sharing its location so the hub knows who is home. If a thermostat runs its own schedule, pause that schedule in its app.
 - **Wall screens.** On each tablet turn on "Hide the Home Assistant sidebar" and "Keep the screen on", and pick a clock delay. These are remembered per screen. "Keep the screen on" only works over https; otherwise use the tablet's own setting.
 - **Users.** Give each family member their own non-admin login. They can use everything but can't change the setup.
@@ -102,4 +109,4 @@ To get true multicolor patterns from a controller that has no matching effect, s
 
 ## Credits
 
-Lit (BSD-3-Clause), Phosphor Icons (MIT), Inter and Newsreader (SIL Open Font License).
+Lit (BSD-3-Clause), three.js (MIT), meshoptimizer (MIT), Draco decoder (Apache-2.0), js-yaml (MIT), Phosphor Icons (MIT), Inter and Newsreader (SIL Open Font License).

@@ -206,7 +206,25 @@ The house is now on their dashboard, and the traced edges glow in the color of t
 | --- | --- |
 | ![A room with Edit marked](docs/install/ex-8-edit.jpg) | ![A light being dragged to a new place](docs/install/ex-9-drag.jpg) |
 
-### 14. Turn on phone alerts
+### 14. Set up the 3D home
+
+Open **3D** and select **Set up**. Do this on a computer or tablet, where there's room to work. There are two ways to do it.
+
+**Draw the rooms.** The dashboard starts with a layout made from the home's areas. Drag each room into place and pull its corner to size it. For a faster match, choose **Add a picture** under **Trace a floor plan** and draw over the real plan.
+
+![The room editor with the kitchen selected](docs/install/mine-7-3d-rooms.jpg)
+
+**Or upload a model.** Choose **Upload a model** and pick a `.glb` file, up to 80 MB. It finds the floors by itself. Then select **Mark the rooms** and tap each room when it asks.
+
+Next, open **Devices**, choose a room, and drag each device to where it really is. Switch off anything that's clutter. Under **Look** you can save the opening view. Then select **Save**.
+
+![Devices being placed in the living room](docs/install/mine-8-3d-devices.jpg)
+
+### 15. Add a few automations
+
+Open **Settings > Automations** (under **More** on a phone). **Ideas for this home** lists ones that fit the devices they have. Open one, check it, and select **Save**. Use **New** to start from nothing.
+
+### 16. Turn on phone alerts
 
 On each phone, install the **Home Assistant** app, sign in and allow notifications. Then open **Phone alerts**, turn it on, and use **Send a test**. Look at every phone, because Home Assistant can't tell whether one really received it.
 
@@ -214,7 +232,7 @@ On each phone, install the **Home Assistant** app, sign in and allow notificatio
 
 > These alerts are an extra. They need power, internet and a working hub, and don't replace smoke, gas or carbon monoxide alarms.
 
-### 15. Give each person a login
+### 17. Give each person a login
 
 In Home Assistant, go to **Settings > People** and select **Add person**. Turn on **Allow login**, and leave **Administrator** off for family members.
 
@@ -228,6 +246,7 @@ In Home Assistant, go to **Settings > People** and select **Add person**. Turn o
 - [ ] Lock the front door, then press and hold to unlock it
 - [ ] Open and close the garage with someone watching the door
 - [ ] Change the thermostat by one degree and see it respond
+- [ ] Tap a light in the **3D** view and see the real one change
 - [ ] See a test alert arrive on every phone
 - [ ] Open **Home health** and clear anything it lists
 - [ ] Confirm the customer has the owner password and the emergency kit

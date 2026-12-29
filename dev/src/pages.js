@@ -6,11 +6,11 @@ import { LOGO } from './panel.js';
 const { dom, isOn, dead, cap } = M;
 const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
 
-const head = (p, t, sub, extra) => html`<header class="ph"><div><h1>${t}</h1>${sub ? html`<p>${sub}</p>` : nothing}</div>${extra || nothing}</header>`;
+export const head = (p, t, sub, extra) => html`<header class="ph"><div><h1>${t}</h1>${sub ? html`<p>${sub}</p>` : nothing}</div>${extra || nothing}</header>`;
 const sec = (t, body, extra) => html`<section class="sec"><div class="sh"><h2>${t}</h2>${extra || nothing}</div>${body}</section>`;
 const tiles = (p, ids, o) => html`<div class="tiles">${ids.map((i) => p.tile(i, o))}</div>`;
 const searchBtn = (p) => html`<button class="orb glass" data-lens="16" data-bend="30" aria-label="Search your home" @click=${() => p.sheet({ type: 'search' })}>${ic('b:magnifying-glass')}</button>`;
-const empty = (icon, t, s, a) => html`<div class="empty glass">${ic(icon)}<b>${t}</b><p>${s}</p>${a || nothing}</div>`;
+export const empty = (icon, t, s, a) => html`<div class="empty glass">${ic(icon)}<b>${t}</b><p>${s}</p>${a || nothing}</div>`;
 
 // ---------------------------------------------------------------- Home
 export function autoFavorites(p) {
@@ -110,7 +110,7 @@ export function room(p, id) {
     ${block('Lights')}${duo('Climate', (i) => climateCard(p, i))}${block('Shades and fans')}${block('Doors and security')}${duo('Music and TV', (i) => mediaCard(p, i, true))}${duo('Cameras', (i) => camCard(p, i), 'cams')}${block('More in this room')}
     ${G.Readings.length ? sec('Readings', rows(p, G.Readings, id)) : nothing}`;
 }
-const back = (p, to, l) => html`<button class="back" @click=${() => p.go(to)}>${ic('b:caret-left')}<span>${l}</span></button>`;
+export const back = (p, to, l) => html`<button class="back" @click=${() => p.go(to)}>${ic('b:caret-left')}<span>${l}</span></button>`;
 export const rows = (p, ids, area) => html`<div class="list glass">${ids.map((i) => { const s = p.st(i); return html`<button class="row" @click=${() => p.open(i)}><span class="wi">${ic(M.entIcon(s))}</span><span class="wn2">${p.name(i, area)}</span><span class="wv">${p.fmt(s)}</span></button>`; })}</div>`;
 
 // ---------------------------------------------------------------- Lights
@@ -189,13 +189,11 @@ function bars(p, E, hr, k) {
 }
 
 // ---------------------------------------------------------------- Automations, more, settings
-export function automations(p) {
-  const A = p.home.automations; return html`${back(p, p.ui.wide ? '/settings' : '/more', p.ui.wide ? 'Settings' : 'More')}${head(p, 'Automations', A.length ? `${A.filter((i) => p.st(i).state === 'on').length} running in the background` : '')}${A.length ? html`<div class="list glass">${A.map((i) => { const s = p.live(i), on = s.state === 'on', l = s.attributes.last_triggered; return html`<div class="row au"><span class="wn2">${p.name(i)}<small>${l ? `Last ran ${ago(l)}` : 'Hasn’t run yet'}</small></span><button class="sw" role="switch" aria-checked=${on} aria-label=${p.name(i)} @click=${() => p.tap(i)}><i></i></button></div>`; })}</div>` : empty('path', 'No automations yet', 'Things like porch lights at sunset show up here, so you can pause them any time.')}`;
-}
-const ago = (d) => { const m = (Date.now() - new Date(d)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`; };
+export { automations } from './auto.js';
+export const ago = (d) => { const m = (Date.now() - new Date(d)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`; };
 const support = (p) => { const s = p.cfg.support || {}; if (!s.phone && !s.url) return nothing; return html`<div class="card glass sup"><svg viewBox="0 0 240 131.25" aria-hidden="true">${LOGO}</svg><div><b>Need a hand?</b><span>${s.name || 'Faraday'} set up this home and can help with it.</span></div><span class="sb">${s.phone ? html`<a class="btn" href="tel:${s.phone.replace(/[^\d+]/g, '')}">${ic('phone')}<em>${s.phone}</em></a>` : nothing}${s.url ? html`<a class="btn q" href=${/^https?:\/\//.test(s.url) ? s.url : `https://${s.url}`} target="_blank" rel="noopener">${s.url.replace(/^https?:\/\/(www\.)?|\/$/g, '')}</a>` : nothing}</span></div>`; };
 export function more(p) {
-  p.tabs(); const R = [...(p.restTabs || []), ...(p.home.automations.length ? [['automations', 'path', 'Automations']] : []), ['vacation', 'airplane-tilt', 'Vacation'], ...(p.admin ? [['alerts', 'bell', 'Phone alerts'], ['health', 'heart', 'Home health']] : []), ['settings', 'gear-six', 'Settings']];
+  p.tabs(); const R = [...(p.restTabs || []), ...(p.admin || p.home.automations.length ? [['automations', 'path', 'Automations']] : []), ['vacation', 'airplane-tilt', 'Vacation'], ...(p.admin ? [['alerts', 'bell', 'Phone alerts'], ['health', 'heart', 'Home health']] : []), ['settings', 'gear-six', 'Settings']];
   return html`${head(p, 'More')}<div class="mores">${R.map(([k, i, l]) => html`<button class="mor glass" @click=${() => p.go('/' + k)}>${ic(i)}<b>${l}</b></button>`)}</div>${support(p)}<button class="link c" @click=${() => p.menu()}>Open Home Assistant menu</button>`;
 }
 const tog = (l, s, on, f, dis) => html`<div class="row set"><span class="wn2">${l}${s ? html`<small>${s}</small>` : nothing}</span><button class="sw" role="switch" aria-checked=${!!on} aria-label=${l} ?disabled=${dis} @click=${f}><i></i></button></div>`;
@@ -218,7 +216,7 @@ export function settings(p) {
     </div><aside class="side">
     ${p.admin ? sec('Devices', html`<div class="list glass">${nav('Roofline lights', 'The permanent lights that get holiday looks.', c.roofline?.length || (H.roof.length ? `${H.roof.length} found` : 'None'), () => p.sheet({ type: 'pick', key: 'roofline' }))}${nav('Hidden devices', 'Keep clutter off the dashboard.', c.hidden?.length || 'None', () => p.sheet({ type: 'pick', key: 'hidden' }))}</div>`) : nothing}
     ${p.admin ? sec('For everyone', html`<div class="list glass">${tog('Open to this dashboard', 'People and wall screens land here first.', isDef, async () => { try { await p.hass.callWS({ type: 'frontend/set_system_data', key: 'core', value: { ...(p.hass.systemData || {}), default_panel: isDef ? undefined : 'faraday' } }); setTimeout(() => p.requestUpdate(), 300); } catch { p.toast('Set this in Home Assistant under Settings, then Dashboards.', 'info', true); } })}${tog('Faraday look for Home Assistant', 'Its menus, settings and pop-ups match this dashboard.', c.theme, () => p.save({ theme: !c.theme }))}${nav('Support contact', '', c.support?.phone || 'Not set', () => p.sheet({ type: 'support' }))}</div>`) : nothing}
-    ${H.automations.length ? html`<div class="list glass gap">${nav('Automations', '', `${H.automations.length}`, () => p.go('/automations'))}</div>` : nothing}
+    ${p.admin || H.automations.length ? html`<div class="list glass gap">${nav('Automations', '', `${H.automations.length || 'Create one'}`, () => p.go('/automations'))}</div>` : nothing}
     ${support(p)}<p class="ver">Faraday Home ${p.panel?.config?.version || ''}</p></aside></div>`;
 }
 export async function uploadPhoto(p, file) {
@@ -234,7 +232,7 @@ const RULES = [
 ];
 const DEF = { leak: { on: true }, smoke: { on: true }, freeze: { on: true, below: 45 }, garage: { on: true, minutes: 15 }, night: { on: true, time: '22:30' }, left: { on: true }, battery: { on: true } };
 const toSettings = (p) => back(p, p.ui.wide ? '/settings' : '/more', p.ui.wide ? 'Settings' : 'More');
-const onlyAdmin = (p, t) => html`${toSettings(p)}${head(p, t)}${empty('lock-key', 'Only an admin can see this', 'Sign in with the login that set up this home.')}`;
+export const onlyAdmin = (p, t) => html`${toSettings(p)}${head(p, t)}${empty('lock-key', 'Only an admin can see this', 'Sign in with the login that set up this home.')}`;
 export function alerts(p) {
   if (!p.admin) return onlyAdmin(p, 'Phone alerts');
   const A = p.cfg.alerts || {}, I = p.alertInfo, R = (k) => ({ ...DEF[k], ...(A.rules?.[k] || {}) }), save = (o) => p.save({ alerts: { ...A, ...o } }), rule = (k, o) => save({ rules: { ...(A.rules || {}), [k]: { ...R(k), ...o } } });
