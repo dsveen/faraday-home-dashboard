@@ -252,6 +252,21 @@ To search for music from the dashboard, the home needs Music Assistant. It's fre
 
 Sonos speakers can be searched without Music Assistant, but only for music saved in the family's own Sonos library.
 
+### Calendars (optional)
+
+The Calendar page shows every calendar that is connected to Home Assistant. Open the dashboard's **Settings > Calendars** and choose one to connect. The family should sign in to their own accounts.
+
+| Calendar | Choose | What it needs | Add events from the dashboard |
+| --- | --- | --- | --- |
+| Google | Google Calendar | A one-time Google key (Home Assistant shows the steps) | Yes |
+| Apple | Apple Calendar | The address `https://caldav.icloud.com`, their Apple email, and an app-specific password made on Apple's website | Yes |
+| Outlook, school, team | Outlook, school or team calendar | The calendar's sharing link, which usually ends in `.ics` | No, view only |
+| None yet | A new family calendar | Nothing | Yes |
+
+1. Connect each calendar, then open **Calendar** on the dashboard and check a day you know.
+2. Under **Settings > Calendars**, turn off anything private. Anyone near a wall screen can read what's on.
+3. Changes made on a phone can take a while to appear, because Home Assistant checks outside calendars every so often.
+
 ## Before you leave
 
 - [ ] Turn a light on and off, and dim one by dragging across its tile

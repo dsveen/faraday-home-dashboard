@@ -46,6 +46,7 @@ export function build(hass, cfg) {
   H.power = sens.filter((id) => dc(id) === 'power'); H.temps = sens.filter((id) => dc(id) === 'temperature'); H.humid = sens.filter((id) => dc(id) === 'humidity');
   H.sensors = sens;
   const byArea = {}; for (const id of H.ents) if (H.area[id]) (byArea[H.area[id]] ??= []).push(id);
+  H.calendars = Object.keys(hass.states).filter((id) => dom(id) === 'calendar' && !hide.has(id) && !hass.entities?.[id]?.hidden).sort((a, b) => nm(a).localeCompare(nm(b)));
   H.areas = Object.values(hass.areas || {}).filter((a) => byArea[a.area_id]?.some((id) => !['automation', 'scene', 'script', 'person', 'weather'].includes(dom(id))))
     .map((a) => ({ id: a.area_id, name: a.name, floor: a.floor_id, ents: byArea[a.area_id], temp: a.temperature_entity_id, hum: a.humidity_entity_id, icon: roomIcon(a.name) }));
   const fl = (a) => hass.floors?.[a.floor]?.level ?? 0; const order = cfg.roomOrder || [];

@@ -3,6 +3,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { ic } from './widgets.js';
 import * as M from './model.js';
 import { LOGO } from './panel.js';
+import { comingUp } from './calendar.js';
 import { canPlay, openMusic, speakers, searchable } from './music.js';
 const { dom, isOn, dead, cap } = M;
 const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
@@ -77,6 +78,7 @@ export function home(p) {
       ${sh('favorites') ? sec('Favorites', p.ed && !p.ed.room ? editGrid(p) : tiles(p, favorites(p)), p.admin ? html`<button class="link" @click=${() => (p.ed && !p.ed.room ? p.arranged() : p.arrange([['Favorites', favorites(p)]]))}>${p.ed && !p.ed.room ? 'Done' : 'Edit'}</button>` : nothing) : nothing}
       ${sh('rooms') && H.areas.length ? sec('Rooms', html`<div class="rooms">${H.areas.slice(0, wide ? 6 : 4).map((a) => roomCard(p, a))}</div>`, H.areas.length > (wide ? 6 : 4) ? html`<button class="link" @click=${() => p.go('/rooms')}>All ${H.areas.length} rooms</button>` : nothing) : nothing}
     </div><aside class="side">
+      ${((c) => (c ? sec('Coming up', c, html`<button class="link" @click=${() => p.go('/calendar')}>Calendar</button>`) : nothing))(sh('calendar') && comingUp(p))}
       ${sh('climate') && H.climate.length ? sec('Climate', html`<div class="stack">${H.climate.slice(0, 2).map((i) => climateCard(p, i))}${wide ? wxStrip(p) : nothing}</div>`) : wide ? sec('Forecast', wxStrip(p)) : nothing}
       ${sh('media') && med.length ? sec('Now playing', html`<div class="stack">${med.map((i) => mediaCard(p, i))}</div>`) : nothing}
       ${sh('cameras') && H.cameras.length ? sec('Cameras', html`<div class="cams">${H.cameras.slice(0, wide ? 2 : 2).map((i) => camCard(p, i))}</div>`, H.cameras.length > 2 ? html`<button class="link" @click=${() => p.go('/security')}>All cameras</button>` : nothing) : nothing}
@@ -206,7 +208,7 @@ export function settings(p) {
   return html`${p.ui.wide ? nothing : back(p, '/more', 'More')}${head(p, 'Settings')}<div class="cols"><div class="main">
     ${p.admin ? sec('Home photo', html`<div class="card glass phs">${c.photo?.off ? html`<img src=${p.url(c.photo.off)} alt="This home">` : html`<span class="art none">${ic('house')}</span>`}<div><b>${c.photo?.off ? 'Showing this home' : 'Showing the Faraday house'}</b><span>${c.photo?.off ? (c.photo.lines?.length || c.photo.on ? 'The roofline lights up with the real lights.' : 'Trace the roofline to make it light up.') : 'Use a photo of this home instead.'}</span></div><button class="btn" @click=${() => p.editPhoto()}>${c.photo?.off ? 'Edit' : 'Add photo'}</button></div>`) : nothing}
     ${sec('Going away', html`<div class="list glass">${nav('Vacation mode', 'Lived-in lights, thermostat set back, doors watched.', vacShort(p), () => p.go('/vacation'))}</div>`)}
-    ${p.admin ? sec('Looking after the home', html`<div class="list glass">${nav('Phone alerts', 'Leaks, smoke, doors and the garage.', c.alerts?.on ? 'On' : 'Off', () => p.go('/alerts'))}${nav('Home health', 'Offline devices, batteries, updates and backups.', '', () => p.go('/health'))}</div>`) : nothing}
+    ${p.admin ? sec('Looking after the home', html`<div class="list glass">${nav('Phone alerts', 'Leaks, smoke, doors and the garage.', c.alerts?.on ? 'On' : 'Off', () => p.go('/alerts'))}${nav('Home health', 'Offline devices, batteries, updates and backups.', '', () => p.go('/health'))}${nav('Calendars', 'Google, Apple, Outlook and more.', H.calendars.length || 'Connect one', () => (H.calendars.length ? p.sheet({ type: 'calendars' }) : p.go('/calendar')))}</div>`) : nothing}
     ${sec('This screen', html`<div class="list glass">
       ${seg('Glass', [['auto', 'Auto'], ['clear', 'Clear'], ['soft', 'Soft'], ['solid', 'Solid']], d.glass, (g) => p.setDev({ glass: g }))}
       ${seg('Show the clock when nobody is using it', [[0, 'Never'], [2, '2 min'], [5, '5 min'], [15, '15 min']], d.idle, (i) => p.setDev({ idle: i }))}
@@ -214,7 +216,7 @@ export function settings(p) {
       ${'wakeLock' in navigator ? tog('Keep the screen on', '', d.awake, () => p.setDev({ awake: !d.awake })) : nothing}</div>`)}
     ${p.admin ? sec('Home screen', html`<div class="list glass">
       ${nav('Favorites', '', c.favorites?.length || 'Automatic', () => p.sheet({ type: 'pick', key: 'favorites' }))}${nav('Scenes', '', c.scenes?.length || 'Automatic', () => p.sheet({ type: 'pick', key: 'scenes' }))}${H.areas.length && S.view3d !== false ? nav('3D home', '', c.view3d ? 'Set up' : 'Not set up', () => { p.go('/3d'); }) : nothing}${H.areas.length > 1 ? nav('Room order', '', '', () => p.sheet({ type: 'pick', key: 'roomOrder' })) : nothing}
-      ${[['scenes', 'Show scenes'], ['favorites', 'Show favorites'], ['rooms', 'Show rooms'], ['climate', 'Show climate'], ['media', 'Show what’s playing'], ['cameras', 'Show cameras'], ['people', 'Show who’s home'], ['view3d', 'Show the 3D home']].map(([k, l]) => tog(l, '', S[k] !== false, () => p.save({ sections: { ...S, [k]: S[k] === false } })))}</div>`) : nothing}
+      ${[['scenes', 'Show scenes'], ['favorites', 'Show favorites'], ['rooms', 'Show rooms'], ['climate', 'Show climate'], ['calendar', 'Show what’s coming up'], ['media', 'Show what’s playing'], ['cameras', 'Show cameras'], ['people', 'Show who’s home'], ['view3d', 'Show the 3D home']].map(([k, l]) => tog(l, '', S[k] !== false, () => p.save({ sections: { ...S, [k]: S[k] === false } })))}</div>`) : nothing}
     </div><aside class="side">
     ${p.admin ? sec('Devices', html`<div class="list glass">${nav('Roofline lights', 'The permanent lights that get holiday looks.', c.roofline?.length || (H.roof.length ? `${H.roof.length} found` : 'None'), () => p.sheet({ type: 'pick', key: 'roofline' }))}${nav('Hidden devices', 'Keep clutter off the dashboard.', c.hidden?.length || 'None', () => p.sheet({ type: 'pick', key: 'hidden' }))}</div>`) : nothing}
     ${p.admin ? sec('For everyone', html`<div class="list glass">${tog('Open to this dashboard', 'People and wall screens land here first.', isDef, async () => { try { await p.hass.callWS({ type: 'frontend/set_system_data', key: 'core', value: { ...(p.hass.systemData || {}), default_panel: isDef ? undefined : 'faraday' } }); setTimeout(() => p.requestUpdate(), 300); } catch { p.toast('Set this in Home Assistant under Settings, then Dashboards.', 'info', true); } })}${tog('Faraday look for Home Assistant', 'Its menus, settings and pop-ups match this dashboard.', c.theme, () => p.save({ theme: !c.theme }))}${nav('Support contact', '', c.support?.phone || 'Not set', () => p.sheet({ type: 'support' }))}</div>`) : nothing}

@@ -7,6 +7,7 @@ import { ic, tempTrack } from './widgets.js';
 import * as M from './model.js';
 import * as pages from './pages.js';
 import { sheetView } from './sheets.js';
+import { calendar } from './calendar.js';
 import { view3d, show3d, sync3d, ui3 } from './home3d.js';
 
 const { dom, nameOf, isOn, dead, cap } = M;
@@ -218,7 +219,7 @@ export class FaradayPanel extends LitElement {
   tabs() {
     const H = this.home, t = [['', 'house', 'Home'], ['rooms', 'squares-four', 'Rooms']], d3 = show3d(this), tight = !this.ui.wide && this.offsetWidth < 360; if (d3 && !tight) t.push(['3d', 'cube', '3D']);
     if (H.lights.length) t.push(['lights', 'lightbulb', 'Lights']); const sec = H.alarm || H.locks.length || H.cameras.length || H.openings.length || H.garage.length || H.danger.length;
-    const rest = d3 && tight ? [['3d', 'cube', '3D home']] : []; if (H.climate.length || H.shades.length || H.temps.length || H.fans.length) rest.push(['climate', 'thermometer-simple', 'Climate']); if (H.media.length) rest.push(['media', 'music-notes', 'Media']); if (H.power.length || this.energyOn) rest.push(['energy', 'lightning', 'Energy']);
+    const rest = d3 && tight ? [['3d', 'cube', '3D home']] : []; if (H.climate.length || H.shades.length || H.temps.length || H.fans.length) rest.push(['climate', 'thermometer-simple', 'Climate']); if (H.calendars.length) rest.push(['calendar', 'calendar-blank', 'Calendar']); if (H.media.length) rest.push(['media', 'music-notes', 'Media']); if (H.power.length || this.energyOn) rest.push(['energy', 'lightning', 'Energy']);
     if (this.ui.wide) { if (rest[0]?.[0] === 'climate') t.push(rest.shift()); if (sec) t.push(['security', 'shield-check', 'Security']); t.push(...rest, ['settings', 'gear-six', 'Settings']); return t; }
     if (sec) t.push(['security', 'shield-check', 'Security']); this.restTabs = rest; t.push(['more', 'dots-three-circle', 'More']); return t;
   }
@@ -369,13 +370,13 @@ export class FaradayPanel extends LitElement {
   render() {
     const h = this._hass; if (!h?.states) return html`<div class="fd"><canvas class="bd"></canvas></div>`;
     const p = this.path, T = this.tabs(), cur = p[0] || '', known = T.some((t) => t[0] === cur), { wide, sheet, idle, scrolled } = this.ui;
-    const V = { '3d': view3d, vacation: pages.vacation, alerts: pages.alerts, health: pages.health, '': pages.home, rooms: p[1] ? pages.room : pages.rooms, lights: pages.lights, climate: pages.climate, security: pages.security, media: pages.media, energy: pages.energy, automations: pages.automations, settings: pages.settings, more: pages.more }[cur] || pages.home;
+    const V = { '3d': view3d, calendar, vacation: pages.vacation, alerts: pages.alerts, health: pages.health, '': pages.home, rooms: p[1] ? pages.room : pages.rooms, lights: pages.lights, climate: pages.climate, security: pages.security, media: pages.media, energy: pages.energy, automations: pages.automations, settings: pages.settings, more: pages.more }[cur] || pages.home;
     return html`<div class="fd ${wide ? 'wide' : 'phone'} g-${this.glass} ${this.hero && !scrolled ? 'hero' : 'calm'} ${idle ? 'idle' : ''} p-${cur || 'home'} ${this.v3d && cur === '3d' ? 'ed3' : ''}">
       <canvas class="bd" aria-hidden="true"></canvas><div class="shade" aria-hidden="true"></div>
       <main class="scroll" @scroll=${this.onScroll} ?inert=${!!sheet || idle}><div class="page" id="page">${V(this, p[1])}</div></main>
       <nav class="bar glass" data-lens="26" data-bend="58" data-soft="5" aria-label="Main" ?inert=${!!sheet || idle}>
         ${wide ? html`<span class="mark" aria-hidden="true"><svg viewBox="-4 -4 248 140">${LOGO}</svg></span>` : nothing}<i class="drop" aria-hidden="true"></i>
-        ${T.map(([k, i, l]) => html`<button aria-current=${cur === k || (!known && k === (wide ? 'settings' : 'more')) ? 'page' : nothing} @click=${() => (cur === k && !p[1] ? this.renderRoot.querySelector('.scroll').scrollTo({ top: 0, behavior: 'smooth' }) : this.go('/' + k))}>${ic(cur === k ? i.replace('dots-three-circle', 'b:dots-three-circle') : (['house', 'squares-four', 'cube', 'lightbulb', 'thermometer-simple', 'shield-check', 'music-notes', 'lightning', 'gear-six', 'dots-three-circle'].includes(i) ? 'b:' + i : i))}<span>${l}</span></button>`)}</nav>
+        ${T.map(([k, i, l]) => html`<button aria-current=${cur === k || (!known && k === (wide ? 'settings' : 'more')) ? 'page' : nothing} @click=${() => (cur === k && !p[1] ? this.renderRoot.querySelector('.scroll').scrollTo({ top: 0, behavior: 'smooth' }) : this.go('/' + k))}>${ic(cur === k ? i.replace('dots-three-circle', 'b:dots-three-circle') : (['house', 'squares-four', 'cube', 'lightbulb', 'thermometer-simple', 'shield-check', 'music-notes', 'lightning', 'gear-six', 'dots-three-circle', 'calendar-blank'].includes(i) ? 'b:' + i : i))}<span>${l}</span></button>`)}</nav>
       ${sheet ? html`<div class="veil" @click=${() => this.sheet(null)}></div>${sheetView(this, sheet)}` : nothing}
       <div class="toasts" role="status" aria-live="polite">${repeat(this.ui.toasts, (t) => t.k, (t) => html`<div class="toast glass ${t.bad ? 'bad' : ''}">${ic(t.icon === 'check-circle' ? 'b:check' : t.icon)}<span>${t.text}</span></div>`)}</div>
       ${h.connected === false ? html`<div class="offline glass" role="alert">${ic('wifi-slash')}<span>Reconnecting to your home…</span></div>` : nothing}

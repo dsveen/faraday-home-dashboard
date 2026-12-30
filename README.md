@@ -24,6 +24,12 @@ Taken with a sample home. The picture of the house can be replaced with a photo 
 
 Search uses [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/), which is free. The [install guide](INSTALL.md#music-search-optional) shows how to add it.
 
+**Everyone's calendars in one place**
+
+![A month with family, school and work events, and the chosen day beside it](docs/images/calendar.jpg)
+
+Google, Apple, Outlook and other calendars connect through Home Assistant. The [install guide](INSTALL.md#calendars-optional) shows how.
+
 **Automations, written the way you'd say them**
 
 ![A new automation: when motion is seen and it's dark, turn on the entry lights](docs/images/automation.jpg)
