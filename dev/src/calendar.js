@@ -1,7 +1,8 @@
 import { html, nothing } from 'lit';
 import { ic } from './widgets.js';
 import { frame } from './sheets.js';
-import { head, empty } from './pages.js';
+import { head } from './pages.js';
+import { WX } from './model.js';
 // Every calendar in Home Assistant, side by side. Events are read through Home Assistant's own calendar commands.
 const HUES = ['#8fc7ff', '#ffcf8f', '#9fe3b4', '#f7adc9', '#cbb8ff', '#ffe27a', '#7fe0de', '#ffb29c'];
 const DAY = 864e5, FRESH = 3e5;
@@ -49,20 +50,60 @@ export function comingUp(p) {
 export function calendar(p) {
   if (!ALL(p).length) return html`${head(p, 'Calendar')}<div class="glass su7">${connect(p)}</div>`;
   const today = day0(p.clock), c = (p.cal ??= { day: key(today), m: new Date(today.getFullYear(), today.getMonth(), 1), auto: key(today) }); if (c.auto !== key(today)) { if (c.day === c.auto) { c.day = key(today); c.m = new Date(today.getFullYear(), today.getMonth(), 1); } c.auto = key(today); }
-  const ws = weekStart(p), a = plus(c.m, -((c.m.getDay() - ws + 7) % 7)), n = Math.ceil(((c.m.getDay() - ws + 7) % 7 + new Date(c.m.getFullYear(), c.m.getMonth() + 1, 0).getDate()) / 7) * 7, b = plus(a, n); load(p, a, b);
-  const L = events(p, a, b), D = Array.from({ length: n }, (_, i) => plus(a, i)), sel = unkey(c.day), T = onDay(L, sel), S = state(p, a, b), bad = S.filter((x) => x.bad), busy = S.some((x) => x.busy), mk = on(p).filter((i) => can(p, i, 1));
-  const go = (k) => { c.m = new Date(c.m.getFullYear(), c.m.getMonth() + k, 1); const t = today.getFullYear() === c.m.getFullYear() && today.getMonth() === c.m.getMonth(); c.day = key(t ? today : c.m); p.requestUpdate(); };
-  const pick = (d) => { c.day = key(d); if (d.getMonth() !== c.m.getMonth()) c.m = new Date(d.getFullYear(), d.getMonth(), 1); p.requestUpdate(); };
-  const keys = (e) => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!k) return; e.preventDefault(); pick(plus(unkey(c.day), k)); p.updateComplete.then(() => p.renderRoot.querySelector('.dc7[aria-pressed=true]')?.focus()); };
+  c.v ??= view.get(); const V = { month, week, day, list }[c.v] || month, sel = unkey(c.day), R = V.range(p, c, sel, today); load(p, R.a, R.b);
+  const L = events(p, R.a, R.b), S = state(p, R.a, R.b), bad = S.filter((x) => x.bad), busy = S.some((x) => x.busy), mk = on(p).filter((i) => can(p, i, 1));
+  const pick = (d, v) => { c.day = key(d); c.m = new Date(d.getFullYear(), d.getMonth(), 1); if (v) { c.v = v; view.set(v); } p.requestUpdate(); };
+  const go = (k) => { if (c.v !== 'month') return pick(plus(sel, k * (c.v === 'week' ? 7 : 1))); const m = new Date(c.m.getFullYear(), c.m.getMonth() + k, 1); pick(today.getFullYear() === m.getFullYear() && today.getMonth() === m.getMonth() ? today : m); };
+  const x = { p, c, sel, today, L, busy, mk, pick, ...R }, unit = { month: 'month', week: 'week', day: 'day' }[c.v];
   return html`${head(p, 'Calendar', '', html`<div class="hb7">${mk.length ? html`<button class="btn" @click=${() => add(p, sel)}>${ic('b:plus')}${p.ui.wide ? 'Add event' : 'Add'}</button>` : nothing}${p.admin ? html`<button class="btn" @click=${() => p.sheet({ type: 'calendars' })}>Calendars</button>` : nothing}</div>`)}
-    ${bad.length ? html`<div class="glass er4" role="status">${ic('warning-circle')}<span>${bad.map((x) => p.name(x.id)).join(', ')} couldn’t be loaded. Trying again in a minute.</span></div>` : nothing}
-    <div class="cal7"><section class="glass mo7" aria-label="Month">
-      <div class="mh7"><h2 aria-live="polite">${c.m.toLocaleDateString([], { month: 'long', year: 'numeric' })}</h2>${+today !== +sel ? html`<button class="link" @click=${() => pick(today)}>Today</button>` : nothing}<button class="ib" aria-label="Previous month" @click=${() => go(-1)}>${ic('b:caret-left')}</button><button class="ib" aria-label="Next month" @click=${() => go(1)}>${ic('b:caret-right')}</button></div>
-      <div class="wk7" aria-hidden="true">${D.slice(0, 7).map((d) => html`<span>${d.toLocaleDateString([], { weekday: p.ui.wide ? 'short' : 'narrow' })}</span>`)}</div>
-      <div class="gr7" @keydown=${keys}>${D.map((d) => { const E = onDay(L, d), s = +d === +sel, k = 3; return html`<button class="dc7 ${d.getMonth() !== c.m.getMonth() ? 'out' : ''} ${+d === +today ? 'now' : ''}" tabindex=${s ? 0 : -1} aria-pressed=${s} @click=${() => pick(d)}><span class="vh">${d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}, ${E.length ? `${E.length} ${E.length === 1 ? 'event' : 'events'}` : 'no events'}</span><b aria-hidden="true">${d.getDate()}</b>${p.ui.wide ? html`<span class="pl7" aria-hidden="true">${E.slice(0, E.length > k ? k - 1 : k).map((e) => html`<em style="--c:${hue(p, e.id)}" class=${e.all ? 'all' : ''}>${e.t}</em>`)}${E.length > k ? html`<em class="mo">${E.length - k + 1} more</em>` : nothing}</span>` : html`<span class="dt7">${[...new Set(E.map((e) => e.id))].slice(0, 4).map((i) => html`<i style="--c:${hue(p, i)}"></i>`)}</span>`}</button>`; })}</div>
-      ${on(p).length > 1 ? html`<div class="lg7" role="group" aria-label="Calendars shown on this screen">${on(p).map((i) => html`<button style="--c:${hue(p, i)}" aria-pressed=${!veiled(p).has(i)} @click=${() => { const h = veiled(p); h.has(i) ? h.delete(i) : h.add(i); local.set(h); p.requestUpdate(); }}><i></i>${p.name(i)}</button>`)}</div>` : nothing}
-    </section><section class="dy7" aria-label="Events"><div class="sh"><h2>${nice(p, sel)}</h2></div>${T.length ? html`<div class="list glass">${T.map((e) => row(p, e, sel))}</div>` : html`<p class="glass no7" role="status">${busy ? 'Loading events' : 'Nothing planned.'}</p>`}</section></div>`;
+    ${bad.length ? html`<div class="glass er4" role="status">${ic('warning-circle')}<span>${bad.map((q) => p.name(q.id)).join(', ')} couldn’t be loaded. Trying again in a minute.</span></div>` : nothing}
+    <div class="vb7"><div class="seg glass" role="group" aria-label="View">${[['month', 'Month'], ['week', 'Week'], ['day', 'Day'], ['list', 'List']].map(([k, l]) => html`<button aria-pressed=${c.v === k} @click=${() => { c.v = k; c.at = null; view.set(k); c.m = new Date(sel.getFullYear(), sel.getMonth(), 1); p.requestUpdate(); p.renderRoot.querySelector('.scroll').scrollTop = 0; }}><span>${l}</span></button>`)}</div></div>
+    <div class="mh7 ${c.v}"><h2 aria-live="polite">${R.title}</h2>${unit ? html`${R.a <= today && today < R.b && (c.v !== 'month' || +sel === +today) ? nothing : html`<button class="link" @click=${() => pick(today)}>Today</button>`}<button class="ib" aria-label="Previous ${unit}" @click=${() => go(-1)}>${ic('b:caret-left')}</button><button class="ib" aria-label="Next ${unit}" @click=${() => go(1)}>${ic('b:caret-right')}</button>` : nothing}</div>
+    ${V(x)}${on(p).length > 1 ? html`<div class="lg7" role="group" aria-label="Calendars shown on this screen">${on(p).map((i) => html`<button style="--c:${hue(p, i)}" aria-pressed=${!veiled(p).has(i)} @click=${() => { const h = veiled(p); h.has(i) ? h.delete(i) : h.add(i); local.set(h); p.requestUpdate(); }}><i></i>${p.name(i)}</button>`)}</div>` : nothing}`;
 }
+const view = { get() { try { return localStorage.getItem('faraday.calview') || 'month'; } catch { return 'month'; } }, set(v) { try { localStorage.setItem('faraday.calview', v); } catch { /* private mode */ } } };
+const spoken = (d, E) => `${d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}, ${E.length ? `${E.length} ${E.length === 1 ? 'event' : 'events'}` : 'no events'}`;
+const none = (busy, t = 'Nothing planned.') => html`<p class="glass no7" role="status">${busy ? 'Loading events' : t}</p>`;
+
+function month({ p, c, sel, today, L, busy, pick, a, n }) {
+  const D = Array.from({ length: n }, (_, i) => plus(a, i)), T = onDay(L, sel), k = 3;
+  const keys = (e) => { const q = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!q) return; e.preventDefault(); pick(plus(sel, q)); p.updateComplete.then(() => p.renderRoot.querySelector('.dc7[aria-pressed=true]')?.focus()); };
+  return html`<div class="cal7"><section class="glass mo7" aria-label="Month">
+      <div class="wk7" aria-hidden="true">${D.slice(0, 7).map((d) => html`<span>${d.toLocaleDateString([], { weekday: p.ui.wide ? 'short' : 'narrow' })}</span>`)}</div>
+      <div class="gr7" @keydown=${keys}>${D.map((d) => { const E = onDay(L, d), s = +d === +sel; return html`<button class="dc7 ${d.getMonth() !== c.m.getMonth() ? 'out' : ''} ${+d === +today ? 'now' : ''}" tabindex=${s ? 0 : -1} aria-pressed=${s} @click=${() => pick(d)}><span class="vh">${spoken(d, E)}</span><b aria-hidden="true">${d.getDate()}</b>${p.ui.wide ? html`<span class="pl7" aria-hidden="true">${E.slice(0, E.length > k ? k - 1 : k).map((e) => html`<em style="--c:${hue(p, e.id)}" class=${e.all ? 'all' : ''}>${e.t}</em>`)}${E.length > k ? html`<em class="mo">${E.length - k + 1} more</em>` : nothing}</span>` : html`<span class="dt7">${[...new Set(E.map((e) => e.id))].slice(0, 4).map((i) => html`<i style="--c:${hue(p, i)}"></i>`)}</span>`}</button>`; })}</div>
+    </section><section class="dy7" aria-label="Events"><div class="sh"><h2>${nice(p, sel)}</h2></div>${T.length ? html`<div class="list glass">${T.map((e) => row(p, e, sel))}</div>` : none(busy)}</section></div>`;
+}
+month.range = (p, c) => { const o = (c.m.getDay() - weekStart(p) + 7) % 7, a = plus(c.m, -o), n = Math.ceil((o + new Date(c.m.getFullYear(), c.m.getMonth() + 1, 0).getDate()) / 7) * 7; return { a, b: plus(a, n), n, title: c.m.toLocaleDateString([], { month: 'long', year: 'numeric' }) }; };
+
+// Weather for a day, when the home has a forecast
+function sky(p, d) { const f = (p.fc || []).find((x) => x.is_daytime !== false && key(new Date(x.datetime)) === key(d)); return f ? html`<span class="sk7" title=${(WX[f.condition] || [])[1] || ''}>${ic((WX[f.condition] || ['cloud'])[0])}${Math.round(f.temperature)}°${f.templow != null ? html`<small>${Math.round(f.templow)}°</small>` : nothing}</span>` : nothing; }
+const note = (e) => (e.n ??= e.description ? plain(e.description).replace(/\s+/g, ' ').slice(0, 160) : '');
+const past = (p, e) => (e.all ? e.last < day0(p.clock) : +e.e < Date.now());
+const card = (p, e, d) => html`<button class="ec7 ${e.all ? 'all' : ''} ${past(p, e) ? 'past' : ''}" style="--c:${hue(p, e.id)}" @click=${() => p.sheet({ type: 'event', e })}><span class="tm7">${when(p, e, d)}</span><b>${e.t}</b>${e.location ? html`<span class="lo7">${ic('map-pin')}<span>${e.location.split('\n')[0]}</span></span>` : nothing}${note(e) ? html`<span class="nt7">${note(e)}</span>` : nothing}<span class="cn7">${p.name(e.id)}</span></button>`;
+function week({ p, c, today, L, busy, mk, pick, a }) {
+  // A phone stacks the days, so start at today instead of last Sunday
+  if (!p.ui.wide && !busy && c.at !== key(a)) { c.at = key(a); if (a < today && today < plus(a, 7)) p.updateComplete.then(() => p.renderRoot.querySelector('.wd7.now')?.scrollIntoView({ block: 'start' })); }
+  return html`<div class="we7">${Array.from({ length: 7 }, (_, i) => plus(a, i)).map((d) => { const E = onDay(L, d), t = +d === +today; return html`<section class="glass wd7 ${t ? 'now' : ''}" aria-label=${spoken(d, E)}><header><button class="dh7" title="Open this day" @click=${() => pick(d, 'day')}><span>${d.toLocaleDateString([], { weekday: p.ui.wide ? 'short' : 'long' })}</span><b>${d.getDate()}</b></button>${sky(p, d)}${mk.length ? html`<button class="ib" aria-label="Add an event on ${d.toLocaleDateString([], { weekday: 'long' })}" @click=${() => add(p, d)}>${ic('b:plus')}</button>` : nothing}</header>${E.length ? E.map((e) => card(p, e, d)) : html`<p>${busy ? 'Loading' : 'Nothing planned'}</p>`}</section>`; })}</div>`;
+}
+week.range = (p, c, sel) => { const a = plus(sel, -((sel.getDay() - weekStart(p) + 7) % 7)), z = plus(a, 6), y = a.getFullYear() !== z.getFullYear(), m = { month: p.ui.wide ? 'long' : 'short', day: 'numeric' }; return { a, b: plus(a, 7), title: `${a.toLocaleDateString([], y ? { ...m, year: 'numeric' } : m)} to ${z.toLocaleDateString([], { ...(a.getMonth() === z.getMonth() ? { day: 'numeric' } : m) })}${y || a.getMonth() !== z.getMonth() ? `, ${z.getFullYear()}` : ''}` }; };
+
+const PX = 58;
+function day({ p, sel, today, L, busy, mk }) {
+  const E = onDay(L, sel), W = E.filter((e) => e.all || (+day0(e.s) < +sel && +e.last > +sel)), z0 = plus(sel, 1), T = E.filter((e) => !W.includes(e)).map((e) => ({ e, a: Math.max(0, (e.s - sel) / 36e5), b: Math.min(24, Math.max((e.e - sel) / 36e5, (e.s - sel) / 36e5 + .5)) })).sort((x, y) => x.a - y.a || y.b - x.b);
+  // Events at the same time share the width
+  let G = [], end = -1; const close = () => { const n = Math.max(1, ...G.map((x) => x.l + 1)); G.forEach((x) => { x.n = n; }); G = []; }; for (const x of T) { if (x.a >= end) { close(); end = -1; } const used = new Set(G.filter((y) => y.b > x.a).map((y) => y.l)); x.l = 0; while (used.has(x.l)) x.l++; G.push(x); end = Math.max(end, x.b); } close();
+  const h0 = Math.floor(Math.min(7, ...T.map((x) => x.a))), h1 = Math.ceil(Math.max(21, ...T.map((x) => x.b))), now = new Date(), nh = (now - sel) / 36e5, live = +sel === +today && nh >= h0 && nh <= h1;
+  const tap = (e) => { if (e.target !== e.currentTarget || !mk.length) return; add(p, sel, Math.min(23, h0 + Math.floor((e.clientY - e.currentTarget.getBoundingClientRect().top) / PX))); };
+  return html`<div class="da7">${W.length ? html`<section class="wa7" aria-label="All day">${W.map((e) => card(p, e, sel))}</section>` : nothing}${!E.length ? none(busy) : nothing}
+    <section class="glass tl7" aria-label="Hour by hour"><div class="hr7" aria-hidden="true">${Array.from({ length: h1 - h0 }, (_, i) => html`<span style="height:${PX}px">${clock(p, new Date(2001, 0, 1, h0 + i))}</span>`)}</div><div class="tr7" style="height:${(h1 - h0) * PX}px;--h:${PX}px" @click=${tap}>${T.map((x) => html`<div class="sl7 ${x.b - x.a < .8 ? 'xs' : x.b - x.a < 1.4 ? 'sm' : ''}" style="top:${(x.a - h0) * PX}px;height:${(x.b - x.a) * PX - 3}px;left:${x.l / x.n * 100}%;width:calc(${100 / x.n}% - 4px)">${card(p, x.e, sel)}</div>`)}${live ? html`<i class="nl7" style="top:${(nh - h0) * PX}px"></i>` : nothing}</div></section></div>`;
+}
+day.range = (p, c, sel) => ({ a: sel, b: plus(sel, 1), title: html`${nice(p, sel)}${sky(p, sel)}` });
+
+function list({ p, L, a, b, busy }) {
+  const D = []; for (let d = a; d < b; d = plus(d, 1)) { const E = L.filter((e) => +day0(e.s) === +d || (+d === +a && e.s < a && e.last >= a)); if (E.length) D.push([d, E]); }
+  return D.length ? html`<div class="li7">${D.map(([d, E]) => html`<section><h3>${nice(p, d)}${sky(p, d)}</h3><div class="list glass">${E.map((e) => row(p, e, d, +e.last > +day0(e.s) ? `Until ${e.last.toLocaleDateString([], { month: 'long', day: 'numeric' })}` : ''))}</div></section>`)}</div>` : none(busy, 'Nothing planned in the next 60 days.');
+}
+list.range = (p, c, sel, today) => ({ a: today, b: plus(today, 60), title: 'Next 60 days' });
 
 // ---------------------------------------------------------------- One event
 const plain = (s) => { const d = new DOMParser().parseFromString(String(s).replace(/<br\s*\/?>|<\/p>/gi, '\n'), 'text/html'); return (d.body.textContent || '').trim().slice(0, 1500); };
@@ -74,7 +115,7 @@ export function event(p, { e, ask }) {
 }
 
 // ---------------------------------------------------------------- Add
-function add(p, d) { const L = on(p).filter((i) => can(p, i, 1)), n = new Date(), h = +d === +day0(n) ? Math.min(22, n.getHours() + 1) : 9; p.nev = { id: L.includes(p.lastCal) ? p.lastCal : L[0], t: '', all: false, d: key(d), z: key(d), a: `${two(h)}:00`, b: `${two(h + 1)}:00`, w: '' }; p.sheet({ type: 'newevent' }); }
+function add(p, d, at) { const L = on(p).filter((i) => can(p, i, 1)), n = new Date(), h = Math.min(22, at ?? (+d === +day0(n) ? n.getHours() + 1 : 9)); p.nev = { id: L.includes(p.lastCal) ? p.lastCal : L[0], t: '', all: false, d: key(d), z: key(d), a: `${two(h)}:00`, b: `${two(h + 1)}:00`, w: '' }; p.sheet({ type: 'newevent' }); }
 export function newevent(p) {
   const v = p.nev, set = (o) => { Object.assign(v, o, { err: null }); p.requestUpdate(); }, L = on(p).filter((i) => can(p, i, 1)); if (!v) return nothing; const f = (l, i) => html`<label class="in4">${l}${i}</label>`;
   const save = async () => {
