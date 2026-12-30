@@ -18,6 +18,12 @@ Taken with a sample home. The picture of the house can be replaced with a photo 
 | --- | --- |
 | ![Every room in 3D, glowing where the lights are on](docs/images/3d.jpg) | ![The living room in 3D with its devices in place](docs/images/3d-room.jpg) |
 
+**Search for music and play it on any speaker**
+
+![Search results for songs, albums and playlists, with a choice of speakers](docs/images/music.jpg)
+
+Search uses [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/), which is free. The [install guide](INSTALL.md#music-search-optional) shows how to add it.
+
 **Automations, written the way you'd say them**
 
 ![A new automation: when motion is seen and it's dark, turn on the entry lights](docs/images/automation.jpg)

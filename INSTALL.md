@@ -240,6 +240,18 @@ In Home Assistant, go to **Settings > People** and select **Add person**. Turn o
 
 ---
 
+### Music search (optional)
+
+To search for music from the dashboard, the home needs Music Assistant. It's free, and it connects the family's music services to their speakers.
+
+1. In Home Assistant, go to **Settings > Devices & services > Add integration** and choose **Music Assistant**. On Home Assistant Green, keep the official app selected and submit. It can take several minutes to install.
+2. Open Music Assistant. Add the family's music service, with them signing in to their own account.
+3. Still in Music Assistant, add the maker of their speakers, such as Sonos or Google Cast.
+4. In Home Assistant, put each new speaker in its room.
+5. On the dashboard, open **Media**, select **Search for music**, choose a speaker and play a song.
+
+Sonos speakers can be searched without Music Assistant, but only for music saved in the family's own Sonos library.
+
 ## Before you leave
 
 - [ ] Turn a light on and off, and dim one by dragging across its tile

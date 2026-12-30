@@ -3,6 +3,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { ic } from './widgets.js';
 import * as M from './model.js';
 import { LOGO } from './panel.js';
+import { canPlay, openMusic, speakers, searchable } from './music.js';
 const { dom, isOn, dead, cap } = M;
 const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
 
@@ -53,7 +54,7 @@ export const camCard = (p, id) => html`<button class="cam glass" @click=${() => 
 export function mediaCard(p, id, big) {
   const s = p.st(id), a = s.attributes, f = a.supported_features || 0, play = s.state === 'playing', art = a.entity_picture && (a.entity_picture.startsWith('data:') || !p.hass.hassUrl ? a.entity_picture : p.hass.hassUrl(a.entity_picture)), act = ['playing', 'paused'].includes(s.state);
   return html`<div class="card glass med ${big ? 'xl' : ''}">${art && p.badArt !== art ? html`<img class="art" src=${art} alt="" @error=${() => { p.badArt = art; p.requestUpdate(); }}>` : html`<span class="art none">${ic(M.entIcon(s))}</span>`}<button class="cm mt" @click=${() => p.open(id)}><b>${act && a.media_title ? a.media_title : p.name(id)}</b><span>${act ? [a.media_artist || a.media_series_title || a.app_name, p.name(id)].filter((x, i) => x && (i === 0 || a.media_title)).join(' on ') : dead(s) ? 'Not responding' : 'Not playing'}</span></button>
-    <span class="tp">${act && f & 16 ? html`<button aria-label="Previous" @click=${() => p.call('media_player', 'media_previous_track', {}, id)}>${ic('skip-back')}</button>` : nothing}${act ? html`<button class="pp" aria-label=${play ? 'Pause' : 'Play'} @click=${() => p.call('media_player', 'media_play_pause', {}, id)}>${ic(play ? 'pause' : 'play')}</button>` : f & 128 && s.state === 'off' ? html`<button class="pp" aria-label="Turn on ${p.name(id)}" @click=${() => p.call('media_player', 'turn_on', {}, id)}>${ic('b:power')}</button>` : nothing}${act && f & 32 ? html`<button aria-label="Next" @click=${() => p.call('media_player', 'media_next_track', {}, id)}>${ic('skip-forward')}</button>` : nothing}</span>
+    <span class="tp">${act && f & 16 ? html`<button aria-label="Previous" @click=${() => p.call('media_player', 'media_previous_track', {}, id)}>${ic('skip-back')}</button>` : nothing}${act ? html`<button class="pp" aria-label=${play ? 'Pause' : 'Play'} @click=${() => p.call('media_player', 'media_play_pause', {}, id)}>${ic(play ? 'pause' : 'play')}</button>` : f & 128 && s.state === 'off' ? html`<button class="pp" aria-label="Turn on ${p.name(id)}" @click=${() => p.call('media_player', 'turn_on', {}, id)}>${ic('b:power')}</button>` : !act && canPlay(p, id) ? html`<button aria-label="Choose music for ${p.name(id)}" @click=${() => openMusic(p, id)}>${ic('b:magnifying-glass')}</button>` : nothing}${act && f & 32 ? html`<button aria-label="Next" @click=${() => p.call('media_player', 'media_next_track', {}, id)}>${ic('skip-forward')}</button>` : nothing}</span>
     ${big && f & 4 && !['off', 'unavailable'].includes(s.state) ? html`<fd-slider class="vol" icon=${a.is_volume_muted ? 'speaker-slash' : 'speaker-high'} label="${p.name(id)} volume" .value=${Math.round((a.volume_level || 0) * 100)} @set=${(e) => p.call('media_player', 'volume_set', { volume_level: e.detail / 100 }, id)}></fd-slider>` : nothing}</div>`;
 }
 function roomTemp(p, a) { const i = a.temp && p.st(a.temp) ? a.temp : a.ents.find((e) => p.home.temps.includes(e)); const v = i && p.num(i); if (v != null) return v; const c = a.ents.find((e) => dom(e) === 'climate'); return c ? p.st(c).attributes.current_temperature : null; }
@@ -171,6 +172,7 @@ export function security(p) {
 export function media(p) {
   const H = p.home, on = H.media.filter((i) => ['playing', 'paused', 'buffering'].includes(p.st(i).state)), off = H.media.filter((i) => !on.includes(i)), pl = on.filter((i) => p.st(i).state === 'playing');
   return html`${head(p, 'Media', pl.length ? `Playing on ${plural(pl.length, 'speaker or TV', 'speakers and TVs')}` : 'Nothing is playing', pl.length > 1 ? html`<button class="btn" @click=${() => p.call('media_player', 'media_pause', {}, pl)}>Pause all</button>` : nothing)}
+    ${speakers(p).length || p.admin ? html`<button class="glass ask6" @click=${() => openMusic(p)}>${ic('b:magnifying-glass')}<span>${searchable(p) ? 'Search for music' : speakers(p).length ? 'Browse music' : 'Set up music search'}</span></button>` : nothing}
     ${on.length ? html`<div class="duo">${on.map((i) => mediaCard(p, i, true))}</div>` : nothing}${off.length ? sec(on.length ? 'Everything else' : 'Speakers and TVs', html`<div class="duo">${off.map((i) => mediaCard(p, i))}</div>`) : nothing}`;
 }
 export function energy(p) {
