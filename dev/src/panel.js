@@ -14,6 +14,9 @@ const ls = { get(k, d) { try { const v = localStorage.getItem('faraday.' + k); r
 
 export const LOGO = svg`<path d="M0 131.25L35 53C49 21 74 0 110 0H240L214 28H113C84 28 66 42 62 68C72 56 86 50.5 106 50.5H194L168 78.5H104C79 78.5 64 87 55 107L44 131.25Z"/>`;
 
+// The address this code was loaded from carries its fingerprint. After an update the hub announces a new one.
+let LOADED = null; try { LOADED = new URL(import.meta.url).searchParams.get('v'); } catch { /* preview */ }
+
 export class FaradayPanel extends LitElement {
   static styles = styles;
   static properties = { narrow: { type: Boolean }, route: { attribute: false }, panel: { attribute: false }, ui: { state: true } };
@@ -265,8 +268,13 @@ export class FaradayPanel extends LitElement {
   get glass() { if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return 'solid'; return this.dev.glass === 'auto' ? this.autoGlass || 'clear' : this.dev.glass; }
 
   willUpdate(c) { const k = this.route?.path; if (c.has('route') && this._rp !== undefined && this._rp !== k && this.ui.sheet) this.ui = { ...this.ui, sheet: null }; this._rp = k; }
+  // A page that stayed open through an update still runs the old code: load the new one, once, and never in the middle of something.
+  fresh() {
+    const v = this.panel?.config?.v; if (!LOADED || !v || v === LOADED || this._re) return; if (this.ui.sheet || this.ed || (this.path[0] === 'automations' && this.ad) || this.v3d || this.drag || !this._hass.connected || /INPUT|TEXTAREA|SELECT/.test(this.renderRoot.activeElement?.tagName || '')) return;
+    try { if (sessionStorage.getItem('faraday.fresh') === v) return; sessionStorage.setItem('faraday.fresh', v); } catch { return; } this._re = true; location.reload();
+  }
   updated() {
-    if (!this._hass) return; this.syncBackdrop(); sync3d(this); this.lens?.sync(this.glass === 'clear'); this.forecast();
+    if (!this._hass) return; this.fresh(); this.syncBackdrop(); sync3d(this); this.lens?.sync(this.glass === 'clear'); this.forecast();
     const nav = this.renderRoot.querySelector('.bar'), act = nav?.querySelector('[aria-current=page]');
     if (act) { const v = [act.offsetLeft, act.offsetTop, act.offsetWidth, act.offsetHeight].map((x) => x + 'px'); nav.style.setProperty('--dx', v[0]); nav.style.setProperty('--dy', v[1]); nav.style.setProperty('--dw', v[2]); nav.style.setProperty('--dh', v[3]); }
     const s = this.ui.sheet, el = this.renderRoot.querySelector('.sheet'); if (s && el && this._sh !== s.type + (s.id || '')) { this._sh = s.type + (s.id || ''); (el.querySelector('[autofocus]') || el).focus({ preventScroll: true }); } if (!s) this._sh = null;
