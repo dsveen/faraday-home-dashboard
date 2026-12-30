@@ -26,11 +26,11 @@ Search uses [Music Assistant](https://www.home-assistant.io/integrations/music_a
 
 **Everyone's calendars in one place**
 
-![A week with each day's events, times, places and weather](docs/images/calendar-week.jpg)
+![A week laid out by the hour, with every event at its time](docs/images/calendar-week.jpg)
 
-There are month, week, day and list views.
+There are month, week, day and list views. Tap any date to see that day's events.
 
-![A month with family, school and work events, and the chosen day beside it](docs/images/calendar.jpg)
+![A month with family, school and work events](docs/images/calendar.jpg)
 
 Google, Apple, Outlook and other calendars connect through Home Assistant. The [install guide](INSTALL.md#calendars-optional) shows how.
 
