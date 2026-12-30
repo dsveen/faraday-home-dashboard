@@ -1,6 +1,7 @@
 import { html, svg, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { ic } from './widgets.js';
+import { THEMES } from './themes.js';
 import * as M from './model.js';
 import { LOGO } from './panel.js';
 import { comingUp } from './calendar.js';
@@ -203,10 +204,17 @@ export function more(p) {
 const tog = (l, s, on, f, dis) => html`<div class="row set"><span class="wn2">${l}${s ? html`<small>${s}</small>` : nothing}</span><button class="sw" role="switch" aria-checked=${!!on} aria-label=${l} ?disabled=${dis} @click=${f}><i></i></button></div>`;
 const nav = (l, s, v, f) => html`<button class="row set" @click=${f}><span class="wn2">${l}${s ? html`<small>${s}</small>` : nothing}</span><span class="wv">${v ?? ''}</span>${ic('b:caret-right', 'cr')}</button>`;
 const seg = (l, opts, v, f) => html`<div class="row set col"><span class="wn2">${l}</span><div class="seg" role="group" aria-label=${l}>${opts.map(([k, n]) => html`<button aria-pressed=${v === k} @click=${() => f(k)}><span>${n}</span></button>`)}</div></div>`;
+function colors(p) {
+  const t = p.theme, mine = !!p.dev.color, own = t.id === 'own', dot = (x) => `--a:${x.tint};--b:${x.accent};${x.deep < 1 ? '--a:#0b0b0b' : ''}`;
+  return sec('Color', html`<div class="card glass clr8"><div class="sw8" role="group" aria-label="Color">${THEMES.map((x) => html`<button aria-pressed=${t.id === x.id} @click=${() => { p.buzz(); p.pickColor(x); }}><i style=${dot(x)}></i>${x.name}</button>`)}
+    <label class=${own ? 'on' : ''}><i class=${own ? '' : 'any'} style=${own ? dot(t) : ''}></i>Your color<input type="color" aria-label="Pick your own color" .value=${own ? t.pick : '#3b6ea5'} @input=${(e) => p.tryColor(e.target.value)} @change=${(e) => p.pickColor({ id: 'own', pick: e.target.value })}></label></div>
+    ${p.admin ? tog('Only on this screen', mine ? 'The rest of the home keeps its own color.' : 'Off, so every screen in the home changes.', mine, () => (mine ? p.setDev({ color: null }) : p.pickColor(t, true))) : html`<div class="row"><span><b>${mine ? 'This screen has its own color' : 'Changes this screen only'}</b><small>An admin can change it for the whole home.</small></span>${mine ? html`<button class="btn" @click=${() => p.setDev({ color: null })}>Match the home</button>` : nothing}</div>`}</div>`);
+}
 export function settings(p) {
   const c = p.cfg, d = p.dev, H = p.home, S = c.sections || {}, isDef = p.hass.systemData?.default_panel === 'faraday', full = p.hass.dockedSidebar === 'always_hidden';
   return html`${p.ui.wide ? nothing : back(p, '/more', 'More')}${head(p, 'Settings')}<div class="cols"><div class="main">
     ${p.admin ? sec('Home photo', html`<div class="card glass phs">${c.photo?.off ? html`<img src=${p.url(c.photo.off)} alt="This home">` : html`<span class="art none">${ic('house')}</span>`}<div><b>${c.photo?.off ? 'Showing this home' : 'Showing the Faraday house'}</b><span>${c.photo?.off ? (c.photo.lines?.length || c.photo.on ? 'The roofline lights up with the real lights.' : 'Trace the roofline to make it light up.') : 'Use a photo of this home instead.'}</span></div><button class="btn" @click=${() => p.editPhoto()}>${c.photo?.off ? 'Edit' : 'Add photo'}</button></div>`) : nothing}
+    ${colors(p)}
     ${sec('Going away', html`<div class="list glass">${nav('Vacation mode', 'Lived-in lights, thermostat set back, doors watched.', vacShort(p), () => p.go('/vacation'))}</div>`)}
     ${p.admin ? sec('Looking after the home', html`<div class="list glass">${nav('Phone alerts', 'Leaks, smoke, doors and the garage.', c.alerts?.on ? 'On' : 'Off', () => p.go('/alerts'))}${nav('Home health', 'Offline devices, batteries, updates and backups.', '', () => p.go('/health'))}${nav('Calendars', 'Google, Apple, Outlook and more.', H.calendars.length || 'Connect one', () => (H.calendars.length ? p.sheet({ type: 'calendars' }) : p.go('/calendar')))}</div>`) : nothing}
     ${sec('This screen', html`<div class="list glass">

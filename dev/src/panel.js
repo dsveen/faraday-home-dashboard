@@ -1,4 +1,4 @@
-import { LitElement, html, svg, nothing } from 'lit';
+import { LitElement, html, svg, nothing, adoptStyles } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { styles, installFonts } from './style.js';
 import { Backdrop, placePhoto } from './backdrop.js';
@@ -8,6 +8,7 @@ import * as M from './model.js';
 import * as pages from './pages.js';
 import { sheetView } from './sheets.js';
 import { calendar } from './calendar.js';
+import * as T from './themes.js';
 import { view3d, show3d, sync3d, ui3 } from './home3d.js';
 
 const { dom, nameOf, isOn, dead, cap } = M;
@@ -268,7 +269,15 @@ export class FaradayPanel extends LitElement {
   }
   get glass() { if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return 'solid'; return this.dev.glass === 'auto' ? this.autoGlass || 'clear' : this.dev.glass; }
 
-  willUpdate(c) { const k = this.route?.path; if (c.has('route') && this._rp !== undefined && this._rp !== k && this.ui.sheet) this.ui = { ...this.ui, sheet: null }; this._rp = k; }
+  // The home's color, unless this screen picked its own. Remembered here so the next visit opens in the right color.
+  get color() { return this.trying || this.dev.color || (this.cfg.support ? this.cfg.color : ls.get('color', null)); }
+  paint() {
+    const c = this.color, t = this.theme = T.resolve(c); if (this.cfg.support && !this.trying) { const k = JSON.stringify(c || null); if (k !== this._ck) { this._ck = k; ls.set('color', c || null); } }
+    const s = T.sheetFor(t); if (s !== this._sheet && (this._sheet || t.id !== 'green')) adoptStyles(this.renderRoot, [s]); this._sheet = s;
+  }
+  pickColor(c, mine = !!this.dev.color || !this.admin) { this.trying = null; const t = T.resolve(c), v = { id: t.id, tint: t.tint, accent: t.accent, soft: t.soft, deep: t.deep, ...(t.pick ? { pick: t.pick } : {}) }; if (mine) this.setDev({ color: v }); else this.save({ color: v.id === 'green' ? null : v }); }
+  tryColor(hex) { this.trying = { id: 'own', pick: hex }; clearTimeout(this.tryT); this.tryT = setTimeout(() => this.requestUpdate(), 60); }
+  willUpdate(c) { if (this._hass) this.paint(); const k = this.route?.path; if (c.has('route') && this._rp !== undefined && this._rp !== k && this.ui.sheet) this.ui = { ...this.ui, sheet: null }; this._rp = k; }
   // A page that stayed open through an update still runs the old code: load the new one, once, and never in the middle of something.
   fresh() {
     const v = this.panel?.config?.v; if (!LOADED || !v || v === LOADED || this._re) return; if (this.ui.sheet || this.ed || (this.path[0] === 'automations' && this.ad) || this.v3d || this.drag || !this._hass.connected || /INPUT|TEXTAREA|SELECT/.test(this.renderRoot.activeElement?.tagName || '')) return;
@@ -294,7 +303,7 @@ export class FaradayPanel extends LitElement {
     const cc = w?.attributes.cloud_coverage; const cloud = cc != null ? cc / 100 : { cloudy: .92, partlycloudy: .5, fog: 1, rainy: 1, pouring: 1, snowy: 1, 'snowy-rainy': 1, lightning: 1, 'lightning-rainy': 1, hail: 1, windy: .3, 'windy-variant': .5 }[ws] ?? .12;
     this.bd.precip = /rain|pour/.test(ws) && !/snowy/.test(ws) ? 1 : /snow|hail/.test(ws) ? 2 : 0; this.bd.anim = this.glass !== 'solid' && !this.bd.still; if (this.bd.precip && this.bd.anim && hero) this.sample();
     const g = Math.max(0, ...H.garage.map((i) => { const s = this.st(i); return s.attributes.current_position != null ? s.attributes.current_position / 100 : isOn(s) ? 1 : 0; }));
-    this.bd.set({ elev: this.sun(), cloud, win, roof: br ? .35 + .65 * br : 0, col, porch, garage: g, wet: this.bd.precip ? 1 : 0, blur: this.ui.idle || hero ? 0 : 1, dim: this.ui.idle ? .22 : hero ? 0 : .30 });
+    this.bd.set({ elev: this.sun(), cloud, win, roof: br ? .35 + .65 * br : 0, col, porch, garage: g, wet: this.bd.precip ? 1 : 0, blur: this.ui.idle || hero ? 0 : 1, dim: this.ui.idle ? .22 : hero ? 0 : .30, ...T.sky(this.theme) });
     if (this._w !== this.ui.wide) { this._w = this.ui.wide; this.bd.resize(); }
   }
 

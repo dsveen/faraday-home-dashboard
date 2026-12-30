@@ -183,7 +183,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     @callback
     def apply_settings(*_: Any) -> None:
-        async_apply_theme(hass, bool(store.data.get("theme")))
+        async_apply_theme(hass, bool(store.data.get("theme")), store.data.get("color"))
 
     @callback
     def settings_saved() -> None:

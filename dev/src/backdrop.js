@@ -11,6 +11,7 @@ uniform vec2 uRes; uniform vec4 uRect;
 uniform float uElev, uCloud, uBlur, uRoof, uGarage, uPorch, uDim, uTime, uPrecip, uWet, uMode, uHasOn, uShot;
 uniform float uWin[6];
 uniform vec3 uCol[6]; uniform int uN;
+uniform vec3 uTint, uGlow; uniform float uDeep;
 out vec4 o;
 
 float h21(vec2 p){ p=fract(p*vec2(234.34,435.345)); p+=dot(p,p+34.23); return fract(p.x*p.y); }
@@ -40,6 +41,15 @@ vec3 sky(vec2 uv, float t){            // t: 0 at the horizon, 1 at the top of t
     float s=step(.9966,r)*smoothstep(.55,.05,length(fract(g)-.5)); c+=s*night*(1.-cv)*(1.-uCloud)*(.25+.75*h21(id+7.))*smoothstep(.1,.4,t)*(1.-uBlur*1.6); }
   return c;
 }
+// The home's color, at the same brightness. The sky takes the tint, with a glowing horizon (evergreen and brass unless the home picked another). A house keeps its own colors: walls only lose the blue cast, and take the tint once they are blurred behind a page.
+vec3 brandSky(vec3 c){
+  float l=dot(c,vec3(.3,.59,.11)), day=smoothstep(-2.,12.,uElev), cool=smoothstep(-.02,.07,(c.b-c.r)/(l+.12)), pink=smoothstep(-.10,.10,(c.b-c.g)/(l+.05))*(1.-cool);
+  c=mix(c,l*uGlow,pink*.8); vec3 g=l*mix(uTint,mix(vec3(1.),uTint,.2),smoothstep(.25,.85,l));
+  float far=smoothstep(0.,.6,uBlur); return mix(c,g,cool*mix(1.,mix(.72,1.,far),day))*mix(uDeep,1.,day*(1.-far)); }
+vec3 brand(vec3 c){
+  float l=dot(c,vec3(.3,.59,.11)), day=smoothstep(-2.,12.,uElev), far=smoothstep(0.,.6,uBlur), k=(c.b-c.r)/(l+.06), cool=smoothstep(.0,.14,k);
+  vec3 g=l*mix(vec3(.95,1.02,.99),uTint,max(far,smoothstep(.55,1.05,k)));
+  return mix(c,g,cool*mix(1.,mix(.45,1.,far),day))*mix(1.,uDeep,far); }
 const vec2 TS=vec2(2800.,1748.);
 vec3 tap(vec2 uv, vec2 q, float lod){
   vec2 inset=vec2(exp2(lod)*.75+.5)/TS*2.; uv=clamp(uv,inset,1.-inset);
@@ -61,7 +71,7 @@ void main(){
   vec2 uv=(px-uRect.xy)/uRect.zw;
   float hor=uRect.y+uRect.w*.60;
   float t=clamp((hor-px.y)/max(hor,1.),0.,1.);
-  vec3 c=sky(vec2(px.x/uRes.y,px.y/uRes.y),t);
+  vec3 c=brandSky(sky(vec2(px.x/uRes.y,px.y/uRes.y),t));
   float day=smoothstep(-6.,10.,uElev), night=1.-smoothstep(-13.,-4.,uElev);
 
   if(uMode<.5){
@@ -110,7 +120,7 @@ void main(){
     // lawn runs on below the picture
     float dn=smoothstep(.90,1.55,uv.y); vec3 deep=mix(mix(vec3(.044,.070,.074),vec3(.022,.034,.044),night),vec3(.105,.170,.115),day);
     s=mix(s,deep,dn);
-    c=mix(c,s,fg);
+    c=mix(c,brand(s),fg);
     // roofline lighting, in the colour the real lights are set to
     float bulb=smoothstep(.72,.95,gl); vec3 av=vec3(0.); for(int i=0;i<6;i++) if(i<uN) av+=uCol[i]; av/=float(max(uN,1));
     vec3 rc_=mix(mix(roofCol(uv.x*1500.),av,.55),roofCol(uv.x*1500.),smoothstep(.42,.8,gl));
@@ -132,6 +142,7 @@ void main(){
     vec3 dsk=mix(s,s*vec3(.50,.53,.70),uShot*eve); s=mix(mix(s*mix(1.,1.28,day),s,uShot),dsk,uShot);
     vec3 ng=mix(a*vec3(.42,.47,.60),a*vec3(.20,.25,.40),uShot);
     vec3 nt=mix(ng,b*vec3(.86,.88,.95),pair*uRoof); s=mix(s,nt,night*.9);
+    s=brand(s);
     if(traced>.5){ float bulb=smoothstep(.70,.95,b.r); vec3 av=vec3(0.); for(int i=0;i<6;i++) if(i<uN) av+=uCol[i]; av/=float(max(uN,1));
       vec3 pc=roofCol(uv.x*1500.); vec3 rc_=mix(mix(pc,av,.55),pc,smoothstep(.42,.8,b.r)); float gv=uRoof*mix(1.,.30,day);
       vec3 add=rc_*b.r*(.35+.75*sqrt(clamp(a,0.,1.)))+mix(rc_,vec3(1.),.62)*bulb*.6+rc_*b.g*.16*(1.-day);
@@ -227,8 +238,9 @@ export class Backdrop {
   }
   _move(dt) {
     const c = this.cur ??= structuredClone(this.target), g = this.target; let mv = false; const k = this.still ? 1 : 1 - Math.exp(-dt * 5.5), kb = this.still ? 1 : 1 - Math.exp(-dt * 9);
-    for (const n of ['elev', 'cloud', 'blur', 'roof', 'garage', 'porch', 'dim', 'wet']) { const d = Math.abs(g[n] - c[n]); if (d > (n === 'elev' ? .02 : .003)) { c[n] = ease(c[n], g[n], n === 'blur' ? kb : k); mv = true; } else c[n] = g[n]; }
+    for (const n of ['elev', 'cloud', 'blur', 'roof', 'garage', 'porch', 'dim', 'wet', 'deep']) { const d = Math.abs(g[n] - c[n]); if (d > (n === 'elev' ? .02 : .003)) { c[n] = ease(c[n], g[n], n === 'blur' ? kb : k); mv = true; } else c[n] = g[n]; }
     for (let i = 0; i < 6; i++) { if (Math.abs(g.win[i] - c.win[i]) > .004) { c.win[i] = ease(c.win[i], g.win[i], k); mv = true; } else c.win[i] = g.win[i]; }
+    for (const n of ['tint', 'glow']) for (let j = 0; j < 3; j++) if (Math.abs(g[n][j] - c[n][j]) > .004) { c[n][j] = ease(c[n][j], g[n][j], k); mv = true; } else c[n][j] = g[n][j];
     while (c.col.length < g.col.length) c.col.push([...c.col[c.col.length % Math.max(1, c.col.length)] || [1, 1, 1]]); if (c.col.length > g.col.length) c.col.length = g.col.length;
     g.col.forEach((q, i) => { for (let j = 0; j < 3; j++) if (Math.abs(q[j] - c.col[i][j]) > .004) { c.col[i][j] = ease(c.col[i][j], q[j], k); mv = true; } else c.col[i][j] = q[j]; });
     return mv;
@@ -237,9 +249,9 @@ export class Backdrop {
     const gl = this.gl, u = this.u, c = this.cur; if (gl.isContextLost()) return;
     gl.viewport(0, 0, this.c.width, this.c.height); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uOn, 1);
     gl.uniform2f(u.uRes, this.c.width, this.c.height); gl.uniform4fv(u.uRect, this.rect);
-    for (const [n, v] of [['uElev', c.elev], ['uCloud', c.cloud], ['uBlur', c.blur], ['uRoof', c.roof], ['uGarage', c.garage], ['uPorch', c.porch], ['uDim', c.dim], ['uWet', c.wet], ['uTime', (t - this.t0) / 1000 + 40], ['uPrecip', this.precip], ['uMode', this.mode], ['uHasOn', this.hasOn], ['uShot', this.shot || 0]]) gl.uniform1f(u[n], v);
+    for (const [n, v] of [['uElev', c.elev], ['uCloud', c.cloud], ['uBlur', c.blur], ['uRoof', c.roof], ['uGarage', c.garage], ['uPorch', c.porch], ['uDim', c.dim], ['uWet', c.wet], ['uDeep', c.deep], ['uTime', (t - this.t0) / 1000 + 40], ['uPrecip', this.precip], ['uMode', this.mode], ['uHasOn', this.hasOn], ['uShot', this.shot || 0]]) gl.uniform1f(u[n], v);
     gl.uniform1fv(gl.getUniformLocation(this.pr, 'uWin'), c.win); const f = new Float32Array(18); c.col.slice(0, 6).forEach((q, i) => f.set(q, i * 3));
-    gl.uniform3fv(gl.getUniformLocation(this.pr, 'uCol'), f); gl.uniform1i(u.uN, Math.min(6, c.col.length)); gl.drawArrays(gl.TRIANGLES, 0, 3); this.onDraw?.();
+    gl.uniform3fv(gl.getUniformLocation(this.pr, 'uCol'), f); gl.uniform3fv(u.uTint, c.tint); gl.uniform3fv(u.uGlow, c.glow); gl.uniform1i(u.uN, Math.min(6, c.col.length)); gl.drawArrays(gl.TRIANGLES, 0, 3); this.onDraw?.();
   }
   destroy() { cancelAnimationFrame(this.raf); this.raf = 0; this.ready = false; this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
 }

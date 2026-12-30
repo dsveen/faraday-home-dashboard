@@ -90,6 +90,10 @@ New versions show up under Settings, Updates. Install the update, restart, then 
 - **Roofline schedule.** Lights, Every night. Comes on at sunset or a set time, goes off at a set time or sunrise, and can change with the holidays. It runs on the hub.
 - **Scenes.** Good Morning, Welcome Home, Away, Movie Night, Dinner and Good Night get their own icons and order.
 - **Home photo.** Settings, Home photo, Add photo. Take it from across the street so the whole roofline shows. Drag to position it, then open Roofline and tap along each roof edge. The traced edges glow in the color the real lights are set to. If you already have the same shot with the lights on, choose Use it instead of tracing. Only an admin login can change it, and every screen in the home updates at once.
+- **Color.** Settings, Color. Green is the default. Pick blue, black, gold, burgundy, purple, teal or gray, or press "Your color" for anything else; it is toned so the text stays readable. An admin's choice changes every screen in the home, and Home Assistant's own menus when the Faraday look is on. "Only on this screen" gives one tablet or phone its own color. People without admin rights can only change the screen they are on. To add a color for every customer, add a line to `THEMES` in `dev/src/themes.js`.
+
+  ![The eight colors](docs/images/colors.jpg)
+
 - **Phone alerts.** Off until an admin turns them on in Settings, Phone alerts. Each phone needs the Home Assistant app, signed in, with notifications allowed. Use "Send a test" and look at every phone: Home Assistant can't tell whether a phone really received a message.
 - **Home health.** Settings, Home health lists offline devices, low batteries, failing integrations, updates and the last backup. "Copy report" puts it all on the clipboard for your job notes.
 - **3D home.** The 3D page starts with a layout made from the home's areas. Admins press Set up (or Edit) to draw the real rooms, or upload a `.glb` model of the home, up to 80 MB. Drag devices to where they really are, hide clutter, and save the opening view. Set it up on a computer or tablet. Family members can look and use it, not change it. The model is stored on the hub in `config/faraday`, so Home Assistant backups include it.
@@ -146,4 +150,4 @@ Someone selects Update at each home, so customers can be on different versions. 
 
 ## Credits
 
-Lit (BSD-3-Clause), three.js (MIT), meshoptimizer (MIT), Draco decoder (Apache-2.0), js-yaml (MIT), Phosphor Icons (MIT), Inter and Newsreader (SIL Open Font License). Full texts are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+Lit (BSD-3-Clause), three.js (MIT), meshoptimizer (MIT), Draco decoder (Apache-2.0), js-yaml (MIT), Phosphor Icons (MIT), Inter and Gelasio (SIL Open Font License). Full texts are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
