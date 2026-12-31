@@ -230,4 +230,8 @@ fd-dial{display:block}.dial{position:relative;max-width:310px;margin:0 auto}.dia
 .up9{position:relative;overflow:hidden;cursor:pointer;display:inline-flex}.fine+.up9{margin-top:12px}.up9 input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}.up9:focus-within{outline:2.5px solid #fff;outline-offset:3px}.bk9b{margin-bottom:12px}
 .th9{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:14px}.th9>div{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.1)}.th9 img{width:100%;height:100%;object-fit:cover;display:block}.th9 button{position:absolute;top:4px;right:4px;min-width:36px;height:36px;border-radius:18px;padding:0 10px;display:grid;place-items:center;background:rgba(16,22,19,.78);color:#fff;font-size:13px;font-weight:600}.th9 .sure{background:#b3392f}
 @media(prefers-reduced-motion:reduce){.lay9{animation:none}}
+
+/* ---- Cameras: the last picture, until there's a new one ---------------- */
+.cam fd-cam,.live fd-cam{position:relative;overflow:hidden}.cam fd-cam img,.live fd-cam img{position:absolute;inset:0}.wt9{opacity:0}.cam .ol9,.live .ol9{filter:grayscale(.55) brightness(.62)}
+.cs9{position:absolute;z-index:2;left:10px;top:10px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:9px;padding:7px 13px 7px 10px;border-radius:16px;background:rgba(14,20,17,.84);color:#fff;text-align:left;line-height:1.25}.cs9 .ic{flex:none;font-size:18px;color:#ffd79a}.cs9 b{display:block;font-size:13.5px;font-weight:600}.cs9 small{display:block;font-size:12.5px;color:rgba(255,255,255,.9)}.live .cs9{left:14px;top:14px;border-radius:18px;padding:9px 16px 9px 13px}.live .cs9 b{font-size:15px}.live .cs9 small{font-size:13.5px}
 `;

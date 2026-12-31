@@ -1,6 +1,7 @@
 import { LitElement, html, svg, nothing } from 'lit';
 import ICONS from './icons.gen.js';
 import { kelvin } from './model.js';
+import * as CAM from './cam.js';
 
 export const ic = (n, c = '') => svg`<svg class="ic ${c}" viewBox="0 0 256 256" aria-hidden="true"><path d=${ICONS[n] || ICONS['info']}/></svg>`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -91,15 +92,50 @@ class Hold extends W {
 }
 customElements.get('fd-hold') || customElements.define('fd-hold', Hold);
 
-// Camera: a still that refreshes itself, or the live stream.
+// Camera: a still that refreshes itself, or the live stream. Until there is a picture from right now, the last one is shown and labeled as old.
+const SLOW = 15e3, STALE = 25e3, EVERY = 1e4;
 class Cam extends W {
-  static properties = { hass: { attribute: false }, id: {}, live: { type: Boolean }, src: { state: true }, bad: { state: true } };
-  connectedCallback() { super.connectedCallback(); this.io = new IntersectionObserver(([e]) => { this.vis = e.isIntersecting; if (this.vis) this.tick(); }); this.io.observe(this); }
-  disconnectedCallback() { super.disconnectedCallback(); this.io.disconnect(); clearTimeout(this.t); }
-  url() { const a = this.hass?.states[this.id]?.attributes; if (!a) return; const u = (p) => (this.hass.hassUrl ? this.hass.hassUrl(p) : p); if (this.live && a.access_token && !a.faraday_demo) return u(`/api/camera_proxy_stream/${this.id}?token=${a.access_token}`); const p = a.entity_picture; if (!p) return; return p.startsWith('data:') ? p : u(p) + (p.includes('?') ? '&' : '?') + `_t=${Date.now()}`; }
-  updated(c) { if (c.has('id') || c.has('live')) this.tick(); }
-  tick() { clearTimeout(this.t); if (!this.isConnected) return; if (this.live) { this.src = this.url(); return; } if (this.vis && !document.hidden) { const s = this.url(); if (s) { const i = new Image(); i.onload = () => { this.src = s; this.bad = false; }; i.onerror = () => { this.bad = true; }; i.src = s; } else this.bad = true; } this.t = setTimeout(() => this.tick(), 10000); }
-  render() { return this.src && !(this.bad && !this.live) ? html`<img src=${this.src} alt="" @error=${() => { this.bad = true; if (this.live) this.src = undefined; }}>` : html`<div class="nocam">${ic('video-camera')}<span>${this.bad ? 'Camera isn’t responding' : 'Connecting'}</span></div>`; }
+  static properties = { hass: { attribute: false }, id: {}, live: { type: Boolean }, src: { state: true }, bad: { state: true }, on: { state: true }, now: { state: true } };
+  connectedCallback() { super.connectedCallback(); this.io = new IntersectionObserver(([e]) => { this.vis = e.isIntersecting; if (this.vis && !this.busy) this.tick(); }); this.io.observe(this); }
+  disconnectedCallback() { super.disconnectedCallback(); this.io.disconnect(); this.stop(); this.src = undefined; this.on = false; }
+  stop() { clearTimeout(this.t); clearInterval(this.look); this.look = 0; this.ab?.abort(); this.ab = null; this.busy = false; if (this.blob) { const u = this.blob; this.blob = null; setTimeout(() => URL.revokeObjectURL(u), 4000); } }
+  get st() { return this.hass?.states[this.id]; }
+  url(live) { const a = this.st?.attributes; if (!a || this.st.state === 'unavailable') return; const u = (p) => (this.hass.hassUrl ? this.hass.hassUrl(p) : p); if (live && a.access_token && !a.faraday_demo) return u(`/api/camera_proxy_stream/${this.id}?token=${a.access_token}`); const p = a.entity_picture; if (!p) return; return p.startsWith('data:') ? p : u(p) + (p.includes('?') ? '&' : '?') + `_t=${Date.now()}`; }
+  willUpdate(c) { if (c.has('id') || c.has('live')) { this.stop(); this.src = undefined; this.on = false; this.bad = false; this.at = 0; } const gone = this.st?.state === 'unavailable'; if (gone !== this.gone) { this.gone = gone; if (gone) { this.stop(); this.on = false; this.bad = true; this.src = undefined; } } }
+  updated(c) { if (c.has('id') || c.has('live')) { const id = this.id; CAM.recall(id).then(() => { if (this.id === id) { this.requestUpdate(); this.tick(); } }); } else if (this._g !== this.gone) this.tick(); this._g = this.gone; }
+  next(ms) { clearTimeout(this.t); if (this.isConnected) this.t = setTimeout(() => this.tick(), ms); }
+  got() { this.at = Date.now(); this.on = true; this.bad = false; }
+  tick() {
+    clearTimeout(this.t); if (!this.isConnected || this.busy) return; this.now = Date.now(); const seen = CAM.last(this.id)?.at || 0; // a camera further down the page still saves a picture now and then
+    if (!this.vis && !this.live && Date.now() - seen < 36e5 || document.hidden) return this.next(this.live ? 2000 : EVERY);
+    if (this.live) return this.stream(); if (this.on && Date.now() - this.at > STALE) this.on = false; const s = this.url(); if (!s) { this.bad = true; this.on = false; return this.next(EVERY); } this.still(s);
+  }
+  async still(s) {
+    const id = this.id, ab = (this.ab = new AbortController()), k = setTimeout(() => ab.abort(), SLOW); this.busy = true; let ok = false;
+    try { if (s.startsWith('data:')) { const i = new Image(); i.src = s; await i.decode(); if (this.ab !== ab) return; this.src = s; CAM.keep(id, i); } else { const r = await fetch(s, { signal: ab.signal, cache: 'no-store' }); if (!r.ok) throw 0; const b = await r.blob(); if (!b.type.startsWith('image/') || !b.size) throw 0; const u = URL.createObjectURL(b), i = new Image(); i.src = u; try { await i.decode(); } catch (e) { URL.revokeObjectURL(u); throw e; } if (this.ab !== ab) { URL.revokeObjectURL(u); return; } const o = this.blob; this.blob = this.src = u; if (o) setTimeout(() => URL.revokeObjectURL(o), 1500); CAM.keep(id, b); } ok = true; } catch { /* below */ }
+    clearTimeout(k); if (this.ab !== ab) return; this.ab = null; this.busy = false; if (ok) this.got(); else { this.bad = true; if (Date.now() - (this.at || 0) > STALE) this.on = false; } this.next(ok ? EVERY : 5000);
+  }
+  // A live stream never finishes loading, so watch for its first frame instead.
+  stream() {
+    const s = this.url(true); if (!s) { this.bad = true; this.on = false; return this.next(5000); } const id = this.id, t0 = Date.now(); this.busy = true; this.src = s; clearInterval(this.look);
+    this.look = setInterval(() => { const i = this.querySelector('img.nw9'); if (!i || this.id !== id) return; if (i.naturalWidth) { if (!this.on) this.got(); this.moving(i, id); } else if (Date.now() - t0 > SLOW) this.lost(); }, 300);
+  }
+  // When a feed dies the browser leaves its last frame up, looking live. If nothing at all changes for a while, ask the camera for a picture before trusting it.
+  moving(i, id) {
+    const n = Date.now(); if (i.src.startsWith('data:') || n - (this.sm || 0) < 2000) { if (i.src.startsWith('data:')) CAM.keep(id, i); return; } this.sm = n; let h = 0;
+    try { const c = (this.cv ??= Object.assign(document.createElement('canvas'), { width: 48, height: 27 })), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, 48, 27); const d = x.getImageData(0, 0, 48, 27).data; for (let k = 0; k < d.length; k += 4) h = (h * 31 + d[k] * 7 + d[k + 1] * 3 + d[k + 2]) | 0; } catch { return; }
+    if (h !== this.fr) { this.fr = h; this.at = n; CAM.keep(id, i); } else if (n - this.at > 8000 && !this.ask && n - (this.ok || 0) > 20e3) this.probe(id);
+  }
+  async probe(id) {
+    const u = this.url(), ab = new AbortController(), k = setTimeout(() => ab.abort(), 8000); this.ask = true; let ok = false;
+    try { if (u) { const r = await fetch(u, { signal: ab.signal, cache: 'no-store' }), b = await r.blob(); ok = r.ok && b.size > 0 && b.type.startsWith('image/'); } } catch { /* not there */ }
+    clearTimeout(k); this.ask = false; if (!this.live || this.id !== id || !this.look) return; if (!ok) return this.lost(); this.ok = Date.now(); this.src = this.url(true) + `&_r=${this.ok}`; // the camera is fine, so pick the feed up again
+  }
+  lost() { if (!this.live) return; clearInterval(this.look); this.look = 0; this.busy = false; this.on = false; this.bad = true; this.src = undefined; this.next(5000); }
+  render() {
+    const old = this.on ? null : CAM.last(this.id), word = this.gone || this.bad ? 'Camera isn’t responding' : 'Connecting…';
+    return html`${this.src ? html`<img class="nw9 ${this.on ? '' : 'wt9'}" src=${this.src} alt="" @error=${() => this.lost()}>` : nothing}${this.on ? nothing : old?.url ? html`<img class="ol9" src=${old.url} alt=""><span class="cs9">${ic(this.gone || this.bad ? 'wifi-slash' : 'clock-countdown')}<span><b>${word}</b><small>Last picture, ${CAM.age(old.at)}</small></span></span>` : html`<div class="nocam">${ic('video-camera')}<span>${word}</span></div>`}`;
+  }
 }
 customElements.get('fd-cam') || customElements.define('fd-cam', Cam);
 

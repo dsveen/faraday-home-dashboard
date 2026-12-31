@@ -90,6 +90,7 @@ New versions show up under Settings, Updates. Install the update, restart, then 
 - **Roofline schedule.** Lights, Every night. Comes on at sunset or a set time, goes off at a set time or sunrise, and can change with the holidays. It runs on the hub.
 - **Scenes.** Good Morning, Welcome Home, Away, Movie Night, Dinner and Good Night get their own icons and order.
 - **Home photo.** Settings, Home photo, Add photo. Take it from across the street so the whole roofline shows. Drag to position it, then open Roofline and tap along each roof edge. The traced edges glow in the color the real lights are set to. If you already have the same shot with the lights on, choose Use it instead of tracing. Only an admin login can change it, and every screen in the home updates at once.
+- **Cameras that never go blank.** While a camera connects, or when it doesn't answer, its last picture is shown dimmed, with a label that says so and how old it is. A live feed that freezes is noticed and labeled too. The pictures are kept on that screen only, for up to a week.
 - **Photo frame.** A slideshow on the home screen, full screen, and as a screensaver with the clock on any wall screen. Add photos from a phone or computer, use a folder in Home Assistant's media folder, or open an album from Apple iCloud or Immich. Google Photos and Amazon Photos don't let Home Assistant open a person's albums.
 
   ![Photo frame](docs/images/photo-frame.jpg)
