@@ -71,7 +71,7 @@ export class Home3D {
   offset() { const [l, t, r, b] = this.in || [0, 0, 0, 0]; if (!this.w) return; this.cam.aspect = this.w / this.h; this.cam.setViewOffset(this.w, this.h, (r - l) / 2, (b - t) / 2, this.w, this.h); this.cam.updateProjectionMatrix(); }
 
   // ---- What to draw ------------------------------------------------------------
-  clear() { this.root.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k]?.isTexture && !Object.values(this.tex).includes(m[k])) m[k].dispose(); m.dispose(); } }); this.root.clear(); this.floors = []; this.rooms = new Map(); this.model = null; }
+  clear() { this.root.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k]?.isTexture && !Object.values(this.tex).includes(m[k])) m[k].dispose(); m.dispose(); } }); this.root.clear(); this.folk = null; this._fk = null; this.floors = []; this.rooms = new Map(); this.model = null; }
   floorTex(k) { return (this.tex[k] ??= FLOORS[k]()); }
 
   setPlan(floors, { look = 'glass', furnish = true, tall = false } = {}) {
@@ -129,6 +129,15 @@ export class Home3D {
     const top = [...rooms].sort((a, b) => b.v - a.v).slice(0, this.lamps.length); this.lamps.forEach((l, i) => { const r = top[i]; l.userData = r || {}; l.intensity = r ? (34 + 86 * r.v) * (1.1 - .45 * day) : 0; if (r) l.color.setRGB(...r.rgb, T.SRGBColorSpace); }); this.kick();
   }
 
+  // ---- People ------------------------------------------------------------------------
+  // rooms: [{ at:[x,y,z], n, w, d, c }]. One figure for each person counted. The room is real; where they stand in it is not known.
+  setPeople(rooms) {
+    const k = JSON.stringify(rooms); if (k === this._fk) return; this._fk = k; this.folk?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); this.folk?.removeFromParent(); const g = (this.folk = new T.Group()); this.root.add(g); if (!rooms.length) return this.kick();
+    const body = mergeGeometries([new T.CapsuleGeometry(.78, 2.5, 6, 16).translate(0, 2.05, 0), new T.SphereGeometry(.74, 20, 14).translate(0, 4.95, 0)]), m = new T.MeshLambertMaterial({ color: '#dff5e7', emissive: '#5fc793', emissiveIntensity: .55 }), ring = new T.RingGeometry(1.15, 1.6, 36).rotateX(-Math.PI / 2), rm = new T.MeshBasicMaterial({ color: '#8fe0b4', transparent: true, opacity: .75, depthWrite: false, side: T.DoubleSide });
+    for (const r of rooms) { const gap = Math.min(2.9, Math.max(1.7, (r.w - 2.6) / r.c)); for (let i = 0; i < r.c; i++) { const f = new T.Group(), a = new T.Mesh(body, m), b = new T.Mesh(ring, rm); b.position.y = .2; b.renderOrder = 4; f.add(a, b); f.userData = { x: r.at[0] + (i - (r.c - 1) / 2) * gap, y: r.at[1], z: r.at[2] + r.d * .24 + (i % 2 ? -.5 : .3), n: r.n }; g.add(f); } }
+    this.kick();
+  }
+
   // ---- Where things are --------------------------------------------------------------
   // items: [{ key, el, at:[x,y,z], n, tag }]
   setPins(items) { this.pins = items; this.kick(); }
@@ -158,6 +167,7 @@ export class Home3D {
     if (this.ctl.autoRotate) more = true;
     if (this.box) { const m = Math.max(...this.ext) * .75 + 6; this.ctl.target.x = Math.max(-m, Math.min(m, this.ctl.target.x)); this.ctl.target.z = Math.max(-m, Math.min(m, this.ctl.target.z)); this.ctl.target.y = Math.max(-4, Math.min(this.box.max.y + 6, this.ctl.target.y)); }
     this.lamps.forEach((l) => { const r = l.userData; if (r.at) { l.position.set(r.at[0], r.at[1] + 5.5 + this.lift(r.n), r.at[2]); l.visible = true; if (this.floor != null && r.n !== this.floor) l.position.y = -999; } });
+    this.folk?.children.forEach((f) => { const u = f.userData; f.visible = this.floor == null || u.n == null || u.n === this.floor; f.position.set(u.x, u.y + this.lift(u.n), u.z); });
     if (this.w) { this.r.render(this.s, this.cam); this.labels(); } this.frames = (this.frames || 0) + 1; if (more) this.kick();
   }
   labels() {

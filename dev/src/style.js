@@ -215,4 +215,11 @@ fd-dial{display:block}.dial{position:relative;max-width:310px;margin:0 auto}.dia
 .sw8 button,.sw8 label{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 2px;border-radius:18px;font-size:13px;font-weight:500;text-align:center;cursor:pointer}.sw8 [aria-pressed=true],.sw8 .on{background:rgba(255,255,255,.15);font-weight:600}
 .sw8 i{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 62%,var(--b) 62.5%);box-shadow:0 0 0 1.5px rgba(255,255,255,.42),0 4px 12px rgba(0,0,0,.28)}.sw8 [aria-pressed=true] i,.sw8 .on i{box-shadow:0 0 0 2.5px #fff,0 4px 12px rgba(0,0,0,.28)}
 .sw8 .any{background:conic-gradient(#c9473f,#d9a441,#4f9d63,#3f93a8,#4a62b8,#8c4fa3,#c9473f)}.sw8 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.sw8 label:focus-within{outline:2.5px solid #fff;outline-offset:3px}
+
+/* ---- Who's in each room ------------------------------------------------ */
+.hc9{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;height:26px;margin:5px 0 1px -2px;padding:0 10px 0 7px;border-radius:13px;background:#d9f2e2;color:#0f4f33;font:600 13px/1 inherit;font-family:inherit;font-style:normal;white-space:nowrap}.hc9 .ic{font-size:15px}
+.phone .hc9{height:24px;padding:0 8px 0 5px;gap:3px;font-size:12px}
+.room.who .rm b{padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.room.who .rm>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:46px;margin-top:3px}
+.wh9{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 8px;min-height:40px;margin:0 0 16px;padding:7px 16px 7px 12px;border-radius:20px;background:rgba(255,255,255,.12);font-size:15px}.wh9 b{font-weight:600}.wh9 span{color:rgba(255,255,255,.88)}.wh9>.ic{font-size:19px}.wh9.on{background:#d9f2e2;color:#0f4f33}.wh9.on span{color:#28573f}
+.rc span small{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:650;line-height:1.1;margin-top:2px;color:#9be8bd}.rc span:has(small){line-height:1.1}.rc.lit small{color:#11603c}.rc small .ic,.rc.lit small .ic{font-size:13px;color:inherit;opacity:1}.rc.sm small{color:#a9f0c8}
 `;

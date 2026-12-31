@@ -4,7 +4,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { ref } from 'lit/directives/ref.js';
 import { ic } from './widgets.js';
 import * as M from './model.js';
-import { uploadPhoto } from './pages.js';
+import { uploadPhoto, inUse, headsText } from './pages.js';
 import { kind, autoPlan, clash, freeSpot } from './plan.js';
 const { dom, isOn, dead, cap } = M;
 
@@ -72,7 +72,7 @@ export async function sync3d(p) {
   if (d.src === 'model') { const id = d.model?.id || null; if (id && p._m3 !== id) { p._m3 = id; p._k3 = null; loadModel(p, d); } else if (id && E.mode === 'model') { const k = JSON.stringify([d.turn || 0, d.levels || []]); if (p._k3 !== k) { p._k3 = k; E.turn(d.turn || 0); E.setLevels(d.levels || []); } } }
   else { const k = JSON.stringify([d.plan, L.walls, L.furnish, L.tall]); if (p._k3 !== k) { const first = p._k3 == null; p._k3 = k; p._m3 = null; E.start = d.view || null; E.setPlan(d.plan || [], { look: L.walls, furnish: L.furnish, tall: L.tall }); if (first) E.home(true); } }
   E.start = p.v3d ? p.v3d.view : d.view; const f = shownFloor(p, d); if (E.box && E.floor !== f) { E.setFloor(f, u.room ? f || 1e-9 : 0); if (u.room) focus(p); }
-  const e = p.sun(), day = Math.max(p.v3d ? .8 : 0, Math.min(1, (e + 7) / 26)); E.setLight(day * day * (3 - 2 * day), roomLights(p, d));
+  const e = p.sun(), day = Math.max(p.v3d ? .8 : 0, Math.min(1, (e + 7) / 26)); E.setLight(day * day * (3 - 2 * day), roomLights(p, d)); E.setPeople(p.v3d ? [] : roomsOf(p, d).map((r) => { const w = inUse(p, r.a); return w?.on ? { at: r.at, n: r.n, w: r.w, d: r.d, c: Math.min(6, w.n || 1) } : null; }).filter(Boolean));
   const st = p.renderRoot.querySelector('.v3'); if (!st) return; const S = st.getBoundingClientRect(), pan = st.querySelector('.v3e')?.getBoundingClientRect(), hd = st.querySelector('.v3h')?.offsetHeight || 0; E.inset(p.ui.wide ? 118 : 0, hd + 14, pan && p.ui.wide ? S.right - pan.left : 0, pan && !p.ui.wide ? S.bottom - pan.top + (st.querySelector('.v3t')?.offsetHeight || 0) + 12 : p.ui.wide ? 90 : 150);
   const els = new Map([...st.querySelectorAll('[data-pin]')].map((x) => [x.dataset.pin, x])); E.setPins((p._pins || []).map((x) => ({ key: x.key, el: els.get(x.key), at: x.at, n: x.n, fix: p._pd3?.id ? p._pd3.id === x.id : x.fix })).filter((x) => x.el));
 }
@@ -110,7 +110,7 @@ export function enter(p, id) { const u = ui3(p), r = roomsOf(p, base(p)).find((x
 
 function chip(p, d, x) {
   const a = x.room.a, L = a.ents.filter((i) => p.home.lights.includes(i) && !p.home.isGroup(i)), on = L.filter((i) => p.live(i)?.state === 'on').length;
-  return html`<button class="rc ${on ? 'lit' : ''} ${x.small ? 'sm' : ''}" data-pin=${x.key} aria-label="${a.name}. ${on ? plural(on, 'light') + ' on' : 'Lights off'}. Go in" @click=${() => enter(p, a.id)}>${x.small ? nothing : ic(a.icon)}<span>${a.name}</span></button>`;
+  const w = inUse(p, a), who = w?.on; return html`<button class="rc ${on ? 'lit' : ''} ${x.small ? 'sm' : ''} ${who ? 'in9' : ''}" data-pin=${x.key} aria-label="${a.name}. ${on ? plural(on, 'light') + ' on' : 'Lights off'}.${who ? ` ${headsText(w)}.` : ''} Go in" @click=${() => enter(p, a.id)}>${x.small ? nothing : ic(a.icon)}<span>${a.name}${who ? html`<small>${ic(w.n > 1 ? 'users' : 'user')}${headsText(w)}</small>` : nothing}</span></button>`;
 }
 function pin(p, d, x, L) {
   const s = p.live(x.id); if (!s) return nothing; const n = p.name(x.id, x.r.id), on = isOn(s) && !dead(s), t = p.sub(s), al = urgent(p, x.id), edit = !!p.v3d;

@@ -2,6 +2,9 @@
 export const dom = (id) => id.slice(0, id.indexOf('.'));
 const SHOWN = new Set('light switch fan cover lock climate media_player camera alarm_control_panel vacuum valve humidifier water_heater scene script button input_button input_boolean binary_sensor sensor weather automation siren lawn_mower select input_select number input_number person'.split(' '));
 export const OPENINGS = ['door', 'window', 'garage_door', 'opening'];
+// These keep seeing a person who sits still. Plain motion sensors don't.
+const HEADS = /\b(people|persons?|occupants?|presence target|target) (count|counter|number)\b|\bnumber of (people|persons|occupants)\b|\b(people|occupants) (in|detected)\b/i, NOT_HEADS = /\b(still|static|moving|active|zone|mm ?wave|today|daily|total|max|entered|exited|in out)\b/i;
+export const PRESENCE = ['occupancy', 'presence'];
 export const MOTION = ['motion', 'occupancy', 'presence', 'moving'];
 export const DANGER = { moisture: 'Water leak', smoke: 'Smoke', gas: 'Gas', carbon_monoxide: 'Carbon monoxide' };
 const ROOF = /roof ?line|\beaves?\b|permanent|jellyfish|trimlight|everlights|gemstone|\boelo\b|holiday lights|soffit track/i;
@@ -38,12 +41,14 @@ export function build(hass, cfg) {
   H.alarm = L('alarm_control_panel')[0]; H.weather = L('weather')[0]; H.scenes = L('scene'); H.scripts = L('script'); H.vacuums = [...L('vacuum'), ...L('lawn_mower')]; H.valves = L('valve');
   H.people = L('person'); H.automations = L('automation'); H.buttons = [...L('button'), ...L('input_button')].filter((id) => !['restart', 'update', 'identify'].includes(dc(id)));
   const bs = L('binary_sensor'), gset = H.garage.map(nm);
-  H.openings = bs.filter((id) => OPENINGS.includes(dc(id))); H.motion = bs.filter((id) => MOTION.includes(dc(id)));
+  H.openings = bs.filter((id) => OPENINGS.includes(dc(id))); H.motion = bs.filter((id) => MOTION.includes(dc(id))); H.presence = bs.filter((id) => PRESENCE.includes(dc(id)));
   H.danger = bs.filter((id) => DANGER[dc(id)]); H.garageNames = gset;
   H.leaks = bs.filter((id) => dc(id) === 'moisture');
   H.batteries = Object.keys(hass.states).filter((id) => { const s = hass.states[id]; return s.attributes.device_class === 'battery' && !hide.has(id) && (dom(id) === 'binary_sensor' ? s.state === 'on' : dom(id) === 'sensor' && s.attributes.unit_of_measurement === '%' && +s.state <= 12 && s.state !== ''); });
   const sens = L('sensor');
   H.power = sens.filter((id) => dc(id) === 'power'); H.temps = sens.filter((id) => dc(id) === 'temperature'); H.humid = sens.filter((id) => dc(id) === 'humidity');
+  // Sensors that count heads. Some radars also count "targets" that are only moving parts of one person (the "mmWave Target Count" kind), and those are left out, like counts for one zone or a whole day.
+  H.heads = sens.filter((id) => { const t = `${nm(id)} ${id.replace(/_/g, ' ')}`; return HEADS.test(t) && !NOT_HEADS.test(t); });
   H.sensors = sens;
   const byArea = {}; for (const id of H.ents) if (H.area[id]) (byArea[H.area[id]] ??= []).push(id);
   H.calendars = Object.keys(hass.states).filter((id) => dom(id) === 'calendar' && !hide.has(id) && !hass.entities?.[id]?.hidden).sort((a, b) => nm(a).localeCompare(nm(b)));

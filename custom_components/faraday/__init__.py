@@ -96,10 +96,7 @@ class DashboardStore:
     def merged(self) -> dict[str, Any]:
         """Return the saved settings on top of the Faraday defaults."""
         merged = {**DEFAULT_CONFIG, **self.data}
-        merged["support"] = {
-            **DEFAULT_CONFIG["support"],
-            **(self.data.get("support") or {}),
-        }
+        merged["support"] = dict(DEFAULT_CONFIG["support"])  # never from a home
         if self.vacation:
             merged["vacation"] = self.vacation.status()
         return merged
@@ -275,6 +272,7 @@ async def ws_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     store = _store(hass)
     config = dict(msg["config"])
     config.pop("vacation", None)  # kept by the hub, never by a screen
+    config.pop("support", None)  # Faraday's own contact, the same in every home
     config["default_applied"] = store.data.get("default_applied", False)
     await store.async_save(config)
     connection.send_result(msg["id"], store.merged())

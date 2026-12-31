@@ -260,7 +260,7 @@ The Calendar page shows every calendar that is connected to Home Assistant. Open
 | --- | --- | --- | --- |
 | Google | Google Calendar | A one-time Google key (Home Assistant shows the steps) | Yes |
 | Apple | Apple Calendar | The address `https://caldav.icloud.com`, their Apple email, and an app-specific password made on Apple's website | Yes |
-| Outlook, school, team | Outlook, school or team calendar | The calendar's sharing link, which usually ends in `.ics` | No, view only |
+| Outlook, school, team, or an Apple link | Calendar link: Apple, Outlook, school or team | The sharing link. It starts with `webcal://` or ends in `.ics` | No, view only |
 | None yet | A new family calendar | Nothing | Yes |
 
 1. Connect each calendar, then open **Calendar** on the dashboard and check a day you know.

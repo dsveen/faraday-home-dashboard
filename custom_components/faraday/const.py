@@ -16,7 +16,7 @@ CONF_MAKE_DEFAULT = "make_default"
 CONF_THEME = "match_menus"
 
 # Shown on every customer's dashboard. Change these here to change them for the
-# whole fleet; an admin can still override them per home in the dashboard.
+# whole fleet. Nobody can change them from a dashboard, not even an admin.
 DEFAULT_CONFIG: dict = {
     "support": {
         "name": "Faraday",
