@@ -267,6 +267,16 @@ The Calendar page shows every calendar that is connected to Home Assistant. Open
 2. Under **Settings > Calendars**, turn off anything private. Anyone near a wall screen can read what's on.
 3. Changes made on a phone can take a while to appear, because Home Assistant checks outside calendars every so often.
 
+### Photo frame (optional)
+
+A slideshow of the family's photos, on the home screen and on wall screens. Ask before you add anyone's photos: everybody who can see a screen sees them.
+
+1. Open the dashboard's **Settings > Photo frame > Photos to show**.
+2. Select **Add photos** and pick them from a phone or computer. They are copied to the hub. Or connect **Apple iCloud** or **Immich**, then come back here and open an album.
+3. On each wall screen, open **Settings > This screen**, choose when the screensaver starts, then choose **Photos and clock**.
+
+Google Photos and Amazon Photos don't let Home Assistant open a person's albums. Save those photos to a phone or computer first, then use **Add photos**.
+
 ## Before you leave
 
 - [ ] Turn a light on and off, and dim one by dragging across its tile

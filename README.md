@@ -90,6 +90,10 @@ New versions show up under Settings, Updates. Install the update, restart, then 
 - **Roofline schedule.** Lights, Every night. Comes on at sunset or a set time, goes off at a set time or sunrise, and can change with the holidays. It runs on the hub.
 - **Scenes.** Good Morning, Welcome Home, Away, Movie Night, Dinner and Good Night get their own icons and order.
 - **Home photo.** Settings, Home photo, Add photo. Take it from across the street so the whole roofline shows. Drag to position it, then open Roofline and tap along each roof edge. The traced edges glow in the color the real lights are set to. If you already have the same shot with the lights on, choose Use it instead of tracing. Only an admin login can change it, and every screen in the home updates at once.
+- **Photo frame.** A slideshow on the home screen, full screen, and as a screensaver with the clock on any wall screen. Add photos from a phone or computer, use a folder in Home Assistant's media folder, or open an album from Apple iCloud or Immich. Google Photos and Amazon Photos don't let Home Assistant open a person's albums.
+
+  ![Photo frame](docs/images/photo-frame.jpg)
+
 - **People in each room.** Add a presence sensor to a room and its card, its page and the 3D home say "Person here". With a sensor that counts people, they say how many, and the 3D room shows a figure for each one. Counts that are really body parts ("mmWave Target Count") are ignored. A starter automation makes a room's lights follow people. Turn it all off with "Show who's in each room" in Settings.
 - **Color.** Settings, Color. Green is the default. Pick blue, black, gold, burgundy, purple, teal or gray, or press "Your color" for anything else; it is toned so the text stays readable. An admin's choice changes every screen in the home, and Home Assistant's own menus when the Faraday look is on. "Only on this screen" gives one tablet or phone its own color. People without admin rights can only change the screen they are on. To add a color for every customer, add a line to `THEMES` in `dev/src/themes.js`.
 

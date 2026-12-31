@@ -4,6 +4,7 @@ import { placePhoto, glowMask } from './backdrop.js';
 import * as M from './model.js';
 import { aadd, apick, adev, aroom, asvc, adel } from './auto.js';
 import { event, daysheet, newevent, calendars } from './calendar.js';
+import { photosSheet } from './photos.js';
 import { music, canPlay, openMusic } from './music.js';
 import { vacOf, uploadPhoto, peopleOf, face, dial, modeRow, alarmBody, favorites, sceneList, wx } from './pages.js';
 const { dom, isOn, dead, cap } = M;
@@ -13,7 +14,7 @@ export const frame = (p, title, sub, icon, body, foot, cls = '') => html`<div cl
 function trap(p, e) { if (e.key !== 'Tab') return; const f = [...e.currentTarget.querySelectorAll('button:not([disabled]),input,a[href],[tabindex="0"]')].filter((x) => x.offsetParent); if (!f.length) return; const a = p.renderRoot.activeElement; if (e.shiftKey && (a === f[0] || a === e.currentTarget)) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); } }
 function drag(p, e) { if (p.ui.wide) return; const s = e.currentTarget.parentElement, y0 = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); const mv = (x) => { s.style.transform = `translateY(${Math.max(0, x.clientY - y0)}px)`; s.style.transition = 'none'; }, up = (x) => { e.target.removeEventListener('pointermove', mv); s.style.transition = ''; s.style.transform = ''; if (x.clientY - y0 > 90) p.sheet(null); }; const t = e.currentTarget; t.addEventListener('pointermove', mv); t.addEventListener('pointerup', (x) => { t.removeEventListener('pointermove', mv); up(x); }, { once: true }); }
 
-export function sheetView(p, s) { return ({ event, daysheet, newevent, calendars, music, entity, search, pick, weather, batteries, photo, check, people, schedule, aadd, apick, adev, aroom, asvc, adel }[s.type] || (() => nothing))(p, s); }
+export function sheetView(p, s) { return ({ photos: photosSheet, event, daysheet, newevent, calendars, music, entity, search, pick, weather, batteries, photo, check, people, schedule, aadd, apick, adev, aroom, asvc, adel }[s.type] || (() => nothing))(p, s); }
 
 function entity(p, { id }) {
   const st = p.live(id); if (!st) return frame(p, 'Gone', 'This device was removed.', 'info', nothing); const d = dom(id), a = st.attributes, area = p.areaName(id), fav = favorites(p), isFav = fav.includes(id), f = a.supported_features || 0;

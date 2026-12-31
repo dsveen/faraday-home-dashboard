@@ -9,6 +9,7 @@ import * as pages from './pages.js';
 import { sheetView } from './sheets.js';
 import { calendar } from './calendar.js';
 import * as T from './themes.js';
+import * as PH from './photos.js';
 import { view3d, show3d, sync3d, ui3 } from './home3d.js';
 
 const { dom, nameOf, isOn, dead, cap } = M;
@@ -254,7 +255,7 @@ export class FaradayPanel extends LitElement {
   }
   applyPhoto() { const p = this.cfg.photo; if (!this.bd) return; const k = JSON.stringify(p?.off ? [p.off, p.on, p.lines, p.shot] : {}), pk = JSON.stringify(p?.pos || 0); if (this._pos !== pk) { this._pos = pk; this.bd.resize(); } if (k !== this._pk) { const first = this._pk === undefined; this._pk = k; if (!first || p?.off) this.bd.load(p?.off ? p : {}); } }
   get hero() { return ['', 'lights'].includes(this.path[0] || ''); }
-  poke() { if (this.ui.idle) this.ui = { ...this.ui, idle: false }; clearTimeout(this.idleT); if (this.dev.idle > 0) this.idleT = setTimeout(() => { this.ui = { ...this.ui, idle: true, sheet: null }; if (this.path[0]) this.go('/', true); }, this.dev.idle * 60000); }
+  poke() { if (this.ui.idle) this.ui = { ...this.ui, idle: false, photos: false }; clearTimeout(this.idleT); if (this.dev.idle > 0) this.idleT = setTimeout(() => { this.ui = { ...this.ui, idle: true, sheet: null }; if (this.path[0]) this.go('/', true); }, this.dev.idle * 60000); }
   async keepAwake() { try { if (this.dev.awake && !document.hidden && this.isConnected) this.lock ??= await navigator.wakeLock?.request('screen'), this.lock?.addEventListener('release', () => { this.lock = null; }); else { this.lock?.release(); this.lock = null; } } catch { /* needs https */ } }
   onScroll(e) {
     const s = e.target.scrollTop > (this.ui.wide ? 70 : 90); if (s !== this.ui.scrolled) this.ui = { ...this.ui, scrolled: s };
@@ -283,7 +284,9 @@ export class FaradayPanel extends LitElement {
     const v = this.panel?.config?.v; if (!LOADED || !v || v === LOADED || this._re) return; if (this.ui.sheet || this.ed || (this.path[0] === 'automations' && this.ad) || this.v3d || this.drag || !this._hass.connected || /INPUT|TEXTAREA|SELECT/.test(this.renderRoot.activeElement?.tagName || '')) return;
     try { if (sessionStorage.getItem('faraday.fresh') === v) return; sessionStorage.setItem('faraday.fresh', v); } catch { return; } this._re = true; location.reload();
   }
+  playPhotos() { this.ui = { ...this.ui, sheet: null, idle: true, photos: true }; clearTimeout(this.idleT); this.requestUpdate(); }
   updated() {
+    if (this._hass?.states) PH.run(this);
     if (!this._hass) return; this.fresh(); this.syncBackdrop(); sync3d(this); this.lens?.sync(this.glass === 'clear'); this.forecast();
     const nav = this.renderRoot.querySelector('.bar'), act = nav?.querySelector('[aria-current=page]');
     if (act) { const v = [act.offsetLeft, act.offsetTop, act.offsetWidth, act.offsetHeight].map((x) => x + 'px'); nav.style.setProperty('--dx', v[0]); nav.style.setProperty('--dy', v[1]); nav.style.setProperty('--dw', v[2]); nav.style.setProperty('--dh', v[3]); }
@@ -389,7 +392,7 @@ export class FaradayPanel extends LitElement {
       ${sheet ? html`<div class="veil" @click=${() => this.sheet(null)}></div>${sheetView(this, sheet)}` : nothing}
       <div class="toasts" role="status" aria-live="polite">${repeat(this.ui.toasts, (t) => t.k, (t) => html`<div class="toast glass ${t.bad ? 'bad' : ''}">${ic(t.icon === 'check-circle' ? 'b:check' : t.icon)}<span>${t.text}</span></div>`)}</div>
       ${h.connected === false ? html`<div class="offline glass" role="alert">${ic('wifi-slash')}<span>Reconnecting to your home…</span></div>` : nothing}
-      ${idle ? html`<div class="saver" @click=${() => this.poke()}><b>${this.time()}</b><span>${this.clock.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}${h.states[this.home.weather] ? `, ${Math.round(h.states[this.home.weather].attributes.temperature)}°` : ''}</span></div>` : nothing}
+      ${idle ? ((clock) => PH.saver(this, clock) || html`<div class="saver" @click=${() => this.poke()}>${clock}</div>`)(html`<b>${this.time()}</b><span>${this.clock.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}${h.states[this.home.weather] ? `, ${Math.round(h.states[this.home.weather].attributes.temperature)}°` : ''}</span>`) : nothing}
     </div>`;
   }
   time() { return this.clock.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: this._hass.locale?.time_format === '24' ? false : undefined }).replace(/\s?[AP]M/i, ''); }

@@ -151,7 +151,7 @@ export function newevent(p) {
 }
 
 // ---------------------------------------------------------------- Connect and choose
-const leave = (p, d) => { p.sheet(null); if (p.hass.demo) return; history.pushState(null, '', `/config/integrations/dashboard/add?domain=${d}`); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
+export const leave = (p, d) => { p.sheet(null); if (p.hass.demo) return; history.pushState(null, '', `/config/integrations/dashboard/add?domain=${d}`); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
 const HOW = [['google', 'Google Calendar', 'Shows events and can add them. Needs a one-time Google key.'], ['caldav', 'Apple Calendar, with sign-in', 'Shows events and can add them. Choose CalDAV with the address https://caldav.icloud.com and an app-specific password from Apple.'], ['remote_calendar', 'Calendar link: Apple, Outlook, school or team', 'Paste the sharing link. It starts with webcal:// or ends in .ics. View only.'], ['local_calendar', 'A new family calendar', 'Kept on this hub, with nothing to sign in to.']];
 const connect = (p) => html`<b class="ct7">${ALL(p).length ? 'Connect another' : 'Connect a calendar'}</b>${p.admin ? html`<p class="fine">Home Assistant asks for the sign-in. The calendar then appears here by itself.</p><div class="list in">${HOW.map(([d, l, s]) => html`<button class="row" @click=${() => leave(p, d)}><span class="wn2">${l}<small>${s}</small></span>${ic('b:caret-right', 'cr')}</button>`)}</div>` : html`<p class="fine">The person who looks after this home can connect one in Home Assistant.</p>`}`;
 export function calendars(p) {
