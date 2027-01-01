@@ -133,8 +133,8 @@ class Cam extends W {
   }
   lost() { if (!this.live) return; clearInterval(this.look); this.look = 0; this.busy = false; this.on = false; this.bad = true; this.src = undefined; this.next(5000); }
   render() {
-    const old = this.on ? null : CAM.last(this.id), word = this.gone || this.bad ? 'Camera isn’t responding' : 'Connecting…';
-    return html`${this.src ? html`<img class="nw9 ${this.on ? '' : 'wt9'}" src=${this.src} alt="" @error=${() => this.lost()}>` : nothing}${this.on ? nothing : old?.url ? html`<img class="ol9" src=${old.url} alt=""><span class="cs9">${ic(this.gone || this.bad ? 'wifi-slash' : 'clock-countdown')}<span><b>${word}</b><small>Last picture, ${CAM.age(old.at)}</small></span></span>` : html`<div class="nocam">${ic('video-camera')}<span>${word}</span></div>`}`;
+    const old = this.on ? null : CAM.last(this.id), off = this.gone || this.bad, word = off ? 'Offline' : 'Connecting';
+    return html`${this.src ? html`<img class="nw9 ${this.on ? '' : 'wt9'}" src=${this.src} alt="" @error=${() => this.lost()}>` : nothing}${this.on ? nothing : old?.url ? html`<img class="ol9" src=${old.url} alt="Last picture, ${CAM.age(old.at)}. ${off ? 'The camera isn’t responding' : 'Connecting to the camera'}"><span class="cs9 ${off ? 'off' : ''}" aria-hidden="true"><i></i><span>${off ? `${word}, ${CAM.age(old.at)}` : word}</span></span>` : html`<div class="nocam">${ic('video-camera')}<span>${word}</span></div>`}`;
   }
 }
 customElements.get('fd-cam') || customElements.define('fd-cam', Cam);

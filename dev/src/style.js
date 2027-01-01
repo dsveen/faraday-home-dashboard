@@ -232,6 +232,7 @@ fd-dial{display:block}.dial{position:relative;max-width:310px;margin:0 auto}.dia
 @media(prefers-reduced-motion:reduce){.lay9{animation:none}}
 
 /* ---- Cameras: the last picture, until there's a new one ---------------- */
-.cam fd-cam,.live fd-cam{position:relative;overflow:hidden}.cam fd-cam img,.live fd-cam img{position:absolute;inset:0}.wt9{opacity:0}.cam .ol9,.live .ol9{filter:grayscale(.55) brightness(.62)}
-.cs9{position:absolute;z-index:2;left:10px;top:10px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:9px;padding:7px 13px 7px 10px;border-radius:16px;background:rgba(14,20,17,.84);color:#fff;text-align:left;line-height:1.25}.cs9 .ic{flex:none;font-size:18px;color:#ffd79a}.cs9 b{display:block;font-size:13.5px;font-weight:600}.cs9 small{display:block;font-size:12.5px;color:rgba(255,255,255,.9)}.live .cs9{left:14px;top:14px;border-radius:18px;padding:9px 16px 9px 13px}.live .cs9 b{font-size:15px}.live .cs9 small{font-size:13.5px}
+.cam fd-cam,.live fd-cam{position:relative;overflow:hidden}.cam fd-cam img,.live fd-cam img{position:absolute;inset:0}.wt9{opacity:0}.cam .ol9,.live .ol9{filter:saturate(.7) brightness(.86)}
+.cs9{position:absolute;z-index:2;right:9px;top:9px;max-width:calc(100% - 18px);display:flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 7px;border-radius:11px;background:rgba(14,20,17,.58);color:rgba(255,255,255,.95);font-size:12px;font-weight:500;line-height:1;white-space:nowrap}.cs9 i{flex:none;width:6px;height:6px;border-radius:50%;background:#fff;animation:cs9 1.5s ease-in-out infinite alternate}.cs9.off i{background:#ffcf8f;animation:none}.cs9>span{overflow:hidden;text-overflow:ellipsis;line-height:1.3}.live .cs9{right:12px;top:12px;height:26px;border-radius:13px;padding:0 11px 0 9px;font-size:13px}
+@keyframes cs9{to{opacity:.3}}@media(prefers-reduced-motion:reduce){.cs9 i{animation:none}}
 `;
